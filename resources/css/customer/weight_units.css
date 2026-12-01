@@ -1,0 +1,44 @@
+.weight-unit-switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.weight-unit-switch button {
+    min-height: 30px;
+    padding: 5px 10px;
+    border: 1px solid #9eafb4;
+    border-radius: 999px;
+    background: #fff;
+    color: #35464c;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.weight-unit-switch button[aria-pressed="true"] {
+    border-color: #0f7c8a;
+    background: #0f7c8a;
+    color: #fff;
+}
+
+.weight-unit-switch button:focus-visible {
+    outline: 2px solid #0f7c8a;
+    outline-offset: 2px;
+}
+
+.current-weight-panel,
+.monitor-current-weight {
+    padding: 18px;
+}
+
+.monitor-current-weight-value {
+    margin: 0;
+}
+
+.latest-weight-panel .weight-unit-switch {
+    justify-content: flex-start;
+}

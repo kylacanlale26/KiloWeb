@@ -1,0 +1,205 @@
+.weight-monitoring-page {
+    min-height: 100vh;
+    background: #fff;
+    color: #080808;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.weight-monitoring-content {
+    width: min(100% - 64px, 1240px);
+    margin: 0 auto;
+    padding: 22px 0 60px;
+}
+
+.weight-monitoring-title {
+    margin: 0 0 22px 4px;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.2;
+}
+
+.monitor-current-weight {
+    display: flex;
+    min-height: 208px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #111;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.monitor-current-weight h2 {
+    margin: 0 0 12px;
+    font-size: clamp(20px, 2vw, 27px);
+}
+
+.monitor-current-weight p {
+    margin: 0;
+    font-size: clamp(56px, 8vw, 100px);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.monitor-current-weight p span {
+    font-size: .55em;
+}
+
+.monitor-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 5vw, 64px);
+    margin: 38px 0 0;
+}
+
+.monitor-summary-card {
+    display: flex;
+    min-height: 122px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px;
+    border-radius: 16px;
+    background: #c8d1d9;
+}
+
+.monitor-summary-card h2 {
+    margin: 0 0 10px;
+    font-size: clamp(16px, 1.8vw, 24px);
+    line-height: 1.2;
+}
+
+.monitor-summary-card p {
+    margin: 0;
+    font-size: clamp(21px, 2.6vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.monitor-scale-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.monitor-status-indicator {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    border-radius: 50%;
+    background: #66727a;
+}
+
+.save-weighing-button {
+    min-height: 44px;
+    margin: 30px 14px 0;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #0f7c8a;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.save-weighing-button:hover {
+    background: #0b6874;
+}
+
+.weight-prices-section {
+    margin-top: 100px;
+}
+
+.weight-prices-section > h2 {
+    margin: 0 0 16px;
+    font-size: clamp(24px, 2.7vw, 34px);
+    line-height: 1.2;
+}
+
+.weight-prices-table-wrap {
+    overflow-x: auto;
+    padding: 0 16px;
+}
+
+.weight-prices-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 16px;
+}
+
+.weight-prices-table th,
+.weight-prices-table td {
+    height: 82px;
+    padding: 14px 8px;
+    border: 1px solid #d9d9d9;
+    text-align: left;
+}
+
+.weight-prices-table th {
+    background: #dbebed;
+    color: #5a6d76;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.weight-prices-table .weight-price-ranges-empty td {
+    padding: 30px 12px;
+    color: #5a6d76;
+    text-align: center;
+}
+
+@media (max-width: 800px) {
+    .monitor-summary-cards {
+        gap: 14px;
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    .monitor-summary-card {
+        padding: 14px 12px;
+    }
+}
+
+@media (max-width: 560px) {
+    .weight-monitoring-content {
+        width: min(100% - 32px, 1240px);
+        padding-top: 16px;
+    }
+
+    .monitor-current-weight {
+        min-height: 170px;
+    }
+
+    .monitor-summary-cards {
+        grid-template-columns: 1fr;
+        margin-top: 24px;
+    }
+
+    .monitor-summary-card {
+        min-height: 94px;
+        align-items: center;
+        text-align: center;
+    }
+
+    .save-weighing-button {
+        min-height: 40px;
+        margin: 22px 0 0;
+        padding: 7px 14px;
+        font-size: 15px;
+    }
+
+    .weight-prices-section {
+        margin-top: 64px;
+    }
+
+    .weight-prices-table-wrap {
+        padding: 0;
+    }
+
+    .weight-prices-table th,
+    .weight-prices-table td {
+        height: 60px;
+    }
+}

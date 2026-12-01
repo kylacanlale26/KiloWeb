@@ -1,0 +1,336 @@
+.admin-dashboard-content {
+    width: min(100%, 1500px);
+    margin: 0 auto;
+    padding: 24px 28px 36px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.admin-dashboard-heading,
+.admin-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-dashboard-heading {
+    margin-bottom: 22px;
+}
+
+.admin-dashboard-heading h1,
+.admin-panel-heading h2 {
+    margin: 0;
+    color: #000;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.admin-dashboard-heading h1 {
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.15;
+}
+
+.admin-dashboard-heading p,
+.admin-panel-heading p {
+    margin: 6px 0 0;
+    color: #5a6d76;
+    font-size: 14px;
+}
+
+.admin-dashboard-heading time {
+    color: #5a6d76;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.admin-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-summary-card {
+    min-width: 0;
+    padding: 18px;
+    border-radius: 12px;
+    background: #c8d1d9;
+}
+
+.admin-summary-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-summary-card__top h2 {
+    margin: 0;
+    color: #000;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.admin-summary-card__top img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.admin-summary-card__value {
+    margin: 18px 0 4px;
+    color: #0f7c8a;
+    font-size: clamp(24px, 2.6vw, 34px);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.admin-summary-card__caption {
+    margin: 0;
+    color: #36434a;
+    font-size: 12px;
+}
+
+.admin-dashboard-panel {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.admin-panel-heading {
+    margin-bottom: 16px;
+}
+
+.admin-panel-heading h2 {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.admin-period-revenue {
+    margin: 0 !important;
+    color: #0f7c8a !important;
+    font-size: 22px !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-period-filters {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: 18px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #f2f5f6;
+}
+
+.admin-period-filters a {
+    padding: 7px 12px;
+    border-radius: 6px;
+    color: #111;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.admin-period-filters a:hover {
+    color: #0f7c8a;
+}
+
+.admin-period-filters a.is-active,
+.admin-period-filters a.is-active:hover {
+    background: #0f7c8a;
+    color: #fff;
+}
+
+.admin-sales-chart {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    padding: 4px 8px 0;
+}
+
+.admin-chart-grid {
+    position: absolute;
+    inset: 0 8px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.admin-chart-grid span {
+    border-top: 1px solid #e5e9eb;
+}
+
+.admin-chart-bars {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 100%;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 10px;
+}
+
+.admin-chart-point {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 0;
+    grid-template-rows: 20px minmax(0, 1fr) 28px;
+    justify-items: center;
+}
+
+.admin-chart-value,
+.admin-chart-label {
+    overflow: hidden;
+    max-width: 100%;
+    color: #5a6d76;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-chart-bar-track {
+    display: flex;
+    width: min(62%, 42px);
+    height: 100%;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.admin-chart-bar {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    border-radius: 5px 5px 0 0;
+    background: #0f7c8a;
+}
+
+.admin-chart-label {
+    align-self: end;
+    color: #36434a;
+}
+
+.admin-empty-state {
+    margin: 0;
+    padding: 28px 16px;
+    border-radius: 8px;
+    background: #f5f7f8;
+    color: #5a6d76;
+    font-size: 14px;
+    text-align: center;
+}
+
+.admin-chart-empty {
+    margin-top: 4px;
+}
+
+.admin-dashboard-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.admin-dashboard-table th,
+.admin-dashboard-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e1e6e8;
+    vertical-align: middle;
+}
+
+.admin-dashboard-table th {
+    color: #5a6d76;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-dashboard-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-dashboard-table tbody tr:not(.admin-dashboard-empty-row):hover {
+    background: #f8fafb;
+}
+
+.admin-dashboard-table .admin-empty-cell {
+    padding: 26px 12px;
+    color: #5a6d76;
+    text-align: center;
+}
+
+.admin-status-pill {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #e8eef0;
+    color: #36434a;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+    .admin-summary-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-dashboard-content {
+        padding: 18px 16px 28px;
+    }
+
+    .admin-dashboard-heading {
+        align-items: flex-start;
+    }
+
+    .admin-dashboard-panel {
+        padding: 16px;
+    }
+
+    .admin-sales-chart {
+        height: 220px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-summary-cards {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .admin-summary-card {
+        padding: 14px;
+    }
+
+    .admin-summary-card__value {
+        margin-top: 12px;
+        font-size: 26px;
+    }
+
+    .admin-panel-heading {
+        align-items: flex-start;
+    }
+
+    .admin-panel-heading h2 {
+        font-size: 18px;
+    }
+
+    .admin-period-revenue {
+        font-size: 18px !important;
+    }
+
+    .admin-period-filters a {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+
+    .admin-dashboard-table {
+        min-width: 720px;
+    }
+}
