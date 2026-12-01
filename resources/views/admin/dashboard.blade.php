@@ -101,6 +101,7 @@
             <section class="admin-dashboard-panel" aria-labelledby="recent-transactions-heading">
                 <div class="admin-panel-heading">
                     <h2 id="recent-transactions-heading">Recent Transactions</h2>
+                    <a class="admin-view-all-transactions" href="{{ route('admin.transactions') }}">View All Transactions</a>
                 </div>
                 <div class="admin-dashboard-table-wrap">
                     <table class="admin-dashboard-table">

@@ -57,6 +57,7 @@
         <div class="admin-main__content reports-content">
             <header class="reports-page-heading">
                 <div><h1>Reports</h1><p>Generate and review reports on transactions, sales, weighing activities, and customer records.</p></div>
+                <button class="reports-primary-button" id="reports-generate-top" type="button">Generate Report</button>
             </header>
 
             <section class="reports-filter-panel" aria-labelledby="reports-filter-heading">

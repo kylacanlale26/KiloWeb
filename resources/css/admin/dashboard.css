@@ -13,6 +13,24 @@
     gap: 16px;
 }
 
+.admin-view-all-transactions {
+    color: #0f7c8a;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-view-all-transactions:hover {
+    text-decoration: underline;
+}
+
+.admin-view-all-transactions:focus-visible {
+    border-radius: 3px;
+    outline: 2px solid #0f7c8a;
+    outline-offset: 3px;
+}
+
 .admin-dashboard-heading {
     margin-bottom: 22px;
 }

@@ -14,6 +14,7 @@
                     <h1>Weight &amp; Pricing</h1>
                     <p>Manage the predefined weight ranges and corresponding prices used by the digital weighing scale.</p>
                 </div>
+                <button class="pricing-primary-button" type="button" data-add-weight-range>Add Weight Range</button>
             </header>
 
             <div class="pricing-feedback" id="pricing-feedback" role="status" hidden></div>

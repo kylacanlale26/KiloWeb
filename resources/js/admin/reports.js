@@ -292,6 +292,7 @@
     $('#report-category').addEventListener('change', () => { updateFilterVisibility(); generate(); });
     tabs.forEach((tab) => tab.addEventListener('click', () => { $('#report-category').value = tab.dataset.reportTab; updateFilterVisibility(); generate(); }));
     $('#reports-apply').addEventListener('click', generate);
+    $('#reports-generate-top').addEventListener('click', () => $('#reports-apply').click());
     $('#reports-table-page-size').addEventListener('change', () => { tablePage = 1; render(filteredRecords()); });
     $('#reports-table-previous').addEventListener('click', () => { tablePage -= 1; render(filteredRecords()); });
     $('#reports-table-next').addEventListener('click', () => { tablePage += 1; render(filteredRecords()); });

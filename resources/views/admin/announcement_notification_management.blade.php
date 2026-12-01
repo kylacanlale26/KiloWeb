@@ -14,6 +14,7 @@
                     <h1>Announcement Management</h1>
                     <p>Create and manage announcements to keep customers informed about updates, promotions, and important information.</p>
                 </div>
+                <button class="announcement-primary-button" type="button" data-create-announcement>Create Announcement</button>
             </header>
 
             <div class="announcement-feedback" id="announcement-feedback" role="status" hidden></div>
