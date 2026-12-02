@@ -52,15 +52,6 @@
             </article>
         </section>
 
-        <section class="latest-weight-panel" aria-labelledby="latest-weight-heading" data-weight-display data-latest-saved data-weight-grams="{{ (float) ($latestWeightKg ?? 0) * 1000 }}">
-            <h2 id="latest-weight-heading">Latest weighing</h2>
-            <p class="latest-weight-value" @unless (isset($latestWeightKg)) hidden @endunless>
-                <output data-weight-value>{{ number_format((float) ($latestWeightKg ?? 0), 2) }}</output> <span data-weight-unit-label>kg</span>
-                · ₱<output data-latest-saved-price>{{ number_format((float) ($latestWeightPrice ?? 0), 2) }}</output>
-                · <time data-latest-saved-date>{{ $latestWeightAt?->setTimezone('Asia/Manila')->format('M j, Y, g:i A') ?? '' }}</time>
-            </p>
-            <p class="latest-weight-placeholder" @if (isset($latestWeightKg)) hidden @endif>No latest weight yet.</p>
-        </section>
     </main>
 </div>
 @endsection

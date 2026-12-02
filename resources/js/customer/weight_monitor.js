@@ -4,6 +4,8 @@
     const rangeFormatter = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 3 });
     const divisors = { kg: 1000, g: 1, lb: 453.59237, t: 1_000_000 };
     const labels = { kg: 'kg', g: 'g', lb: 'lb', t: 't' };
+    let currentPriceRanges = [];
+    let capturedNetKg = null;
 
     const refresh = async (display) => {
         try {
@@ -16,15 +18,19 @@
             if (!Number.isFinite(weightKg)) return;
 
             display.dataset.weightGrams = String(weightKg * 1000);
+            display.dataset.measuredAt = reading.measured_at || '';
             const unit = display.querySelector('[data-weight-unit][aria-pressed="true"]')?.dataset.weightUnit ?? 'kg';
             const output = display.querySelector('[data-weight-value]');
             if (output) output.textContent = formatter.format((weightKg * 1000) / divisors[unit]);
 
             const scope = display.closest('[data-weight-unit-scope]');
+            currentPriceRanges = Array.isArray(reading.price_ranges) ? reading.price_ranges : [];
+            const effectiveWeightKg = capturedNetKg ?? weightKg;
+            const matchingRange = currentPriceRanges.find((item) => effectiveWeightKg >= Number(item.min_kg) && effectiveWeightKg <= Number(item.max_kg));
             const range = scope?.querySelector('[data-weight-range-display]');
             if (range) {
-                range.dataset.weightMinGrams = String(Number(reading.range_min_kg || 0) * 1000);
-                range.dataset.weightMaxGrams = String(Number(reading.range_max_kg || 0) * 1000);
+                range.dataset.weightMinGrams = String(Number(matchingRange?.min_kg || 0) * 1000);
+                range.dataset.weightMaxGrams = String(Number(matchingRange?.max_kg || 0) * 1000);
                 const rangeUnit = range.querySelector('[data-weight-unit-label]');
                 const min = range.querySelector('[data-weight-min]');
                 const max = range.querySelector('[data-weight-max]');
@@ -33,7 +39,10 @@
                 if (rangeUnit) rangeUnit.textContent = labels[unit];
             }
 
-            scope?.querySelectorAll('[data-current-price]').forEach((price) => { price.textContent = formatter.format(Number(reading.price || 0)); });
+            const computedPrice = matchingRange
+                ? (matchingRange.price_per_kg === null ? Number(matchingRange.price) : Number(matchingRange.price_per_kg) * effectiveWeightKg)
+                : 0;
+            scope?.querySelectorAll('[data-current-price]').forEach((price) => { price.textContent = formatter.format(computedPrice); });
             const status = scope?.querySelector('[data-current-scale-status]');
             const isOnline = reading.measured_at && Date.now() - Date.parse(reading.measured_at) < 10_000;
             const statusText = status?.querySelector('[data-status-text]');
@@ -42,25 +51,6 @@
             if (date) date.textContent = reading.measured_at ? new Date(reading.measured_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'No reading yet';
 
             scope?.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = reading.weight_record_count; });
-
-            const savedPanel = scope?.querySelector('[data-latest-saved]');
-            if (savedPanel) {
-                const saved = reading.latest_saved;
-                const savedValue = savedPanel.querySelector('.latest-weight-value');
-                const emptyValue = savedPanel.querySelector('.latest-weight-placeholder');
-                if (saved) {
-                    savedPanel.dataset.weightGrams = String(Number(saved.weight_kg) * 1000);
-                    if (savedValue) savedValue.hidden = false;
-                    if (emptyValue) emptyValue.hidden = true;
-                    const savedUnit = savedPanel.querySelector('[data-weight-unit][aria-pressed="true"]')?.dataset.weightUnit ?? 'kg';
-                    const savedOutput = savedPanel.querySelector('[data-weight-value]');
-                    if (savedOutput) savedOutput.textContent = formatter.format((Number(saved.weight_kg) * 1000) / divisors[savedUnit]);
-                    const savedPrice = savedPanel.querySelector('[data-latest-saved-price]');
-                    const savedDate = savedPanel.querySelector('[data-latest-saved-date]');
-                    if (savedPrice) savedPrice.textContent = formatter.format(Number(saved.price));
-                    if (savedDate) savedDate.textContent = new Date(saved.weighed_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' });
-                }
-            }
 
             const table = scope?.querySelector('[data-price-ranges-table]');
             if (table && Array.isArray(reading.price_ranges)) {
@@ -99,6 +89,71 @@
         window.setInterval(() => refresh(display), 1000);
     });
 
+    const grossButton = document.querySelector('[data-capture-gross]');
+    const tareButton = document.querySelector('[data-capture-tare]');
+    const saveButton = document.querySelector('[data-save-weighing-url]');
+    let grossKg = null;
+    let tareKg = null;
+    const renderCapturedWeights = () => {
+        const grossSummary = document.querySelector('[data-gross-summary]');
+        const tareSummary = document.querySelector('[data-tare-summary]');
+        const netSummary = document.querySelector('[data-net-summary]');
+        if (grossSummary) grossSummary.textContent = grossKg === null ? '—' : grossKg.toFixed(3);
+        if (tareSummary) tareSummary.textContent = tareKg === null ? '—' : tareKg.toFixed(3);
+        if (netSummary) netSummary.textContent = grossKg === null || tareKg === null ? '—' : Math.max(0, grossKg - tareKg).toFixed(3);
+        capturedNetKg = grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg);
+        const tareValue = document.querySelector('[data-tare-value]');
+        if (tareValue && tareKg !== null) tareValue.textContent = tareKg.toFixed(2);
+        if (saveButton) saveButton.disabled = grossKg === null || tareKg === null || tareKg > grossKg;
+    };
+    const showSavedNotification = (message) => {
+        const panel = document.querySelector('.customer-notification-popover');
+        const details = document.getElementById('customer-notifications');
+        if (!panel || !details) return;
+        panel.querySelector('.customer-notification-empty')?.remove();
+        let list = panel.querySelector('ul');
+        if (!list) { list = document.createElement('ul'); panel.append(list); }
+        const item = document.createElement('li');
+        item.className = 'is-unread';
+        const link = document.createElement('a'); link.href = '/customer/announcement';
+        const title = document.createElement('strong'); title.textContent = 'Weighing successful';
+        const body = document.createElement('p'); body.textContent = message;
+        const time = document.createElement('time'); time.textContent = new Date().toLocaleString('en-PH', { timeZone: 'Asia/Manila' });
+        link.append(title, body, time); item.append(link); list.prepend(item);
+        if (!panel.querySelector('form[action="/customer/notifications/read"]')) {
+            const form = document.createElement('form'); form.method = 'POST'; form.action = '/customer/notifications/read';
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (csrf) { const input = document.createElement('input'); input.type = 'hidden'; input.name = '_token'; input.value = csrf; form.append(input); }
+            const markRead = document.createElement('button'); markRead.className = 'customer-notification-mark-read'; markRead.type = 'submit'; markRead.textContent = 'Mark all as read';
+            form.append(markRead); panel.insertBefore(form, list);
+        }
+        let badge = details.querySelector('.customer-header__notification-count');
+        if (!badge) { badge = document.createElement('span'); badge.className = 'customer-header__notification-count'; details.querySelector('summary')?.append(badge); }
+        const count = [...list.children].filter((entry) => entry.classList.contains('is-unread')).length;
+        badge.textContent = count > 99 ? '99+' : String(count);
+        const icon = details.querySelector('.customer-header__notification-icon');
+        icon?.classList.add('is-active');
+        details.querySelector('summary')?.setAttribute('aria-label', 'Notifications, unread items');
+    };
+    const currentReadingKg = () => {
+        const reading = document.querySelector('[data-latest-weight-url]');
+        const measuredAt = Date.parse(reading?.dataset.measuredAt || '');
+        if (!reading || !Number.isFinite(measuredAt) || Date.now() - measuredAt >= 10_000) {
+            const feedback = document.querySelector('[data-weighing-feedback]');
+            if (feedback) { feedback.textContent = 'Waiting for a live scale reading.'; feedback.hidden = false; }
+            return null;
+        }
+        return Number(reading.dataset.weightGrams || 0) / 1000;
+    };
+    grossButton?.addEventListener('click', () => {
+        grossKg = currentReadingKg();
+        renderCapturedWeights();
+    });
+    tareButton?.addEventListener('click', () => {
+        tareKg = currentReadingKg();
+        renderCapturedWeights();
+    });
+
     document.querySelectorAll('[data-save-weighing-url]').forEach((button) => {
         button.addEventListener('click', async () => {
             const feedback = document.querySelector('[data-weighing-feedback]');
@@ -107,16 +162,19 @@
             try {
                 const response = await fetch(button.dataset.saveWeighingUrl, {
                     method: 'POST', credentials: 'same-origin',
-                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token },
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+                    body: JSON.stringify({ gross_weight_kg: grossKg, tare_weight_kg: tareKg }),
                 });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.message || 'Could not save this weighing.');
                 document.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = String(Number(count.textContent || 0) + 1); });
                 if (feedback) { feedback.textContent = 'Weighing saved to Weight Records.'; feedback.hidden = false; }
+                showSavedNotification(`Your weighing was saved successfully. Net weight: ${Number(result.net_weight_kg).toFixed(3)} kg.`);
+                grossKg = null; tareKg = null; capturedNetKg = null; renderCapturedWeights();
             } catch (error) {
                 if (feedback) { feedback.textContent = error.message; feedback.hidden = false; }
             } finally {
-                button.disabled = false;
+                renderCapturedWeights();
             }
         });
     });

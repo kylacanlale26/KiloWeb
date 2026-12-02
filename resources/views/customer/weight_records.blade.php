@@ -76,16 +76,16 @@
         <div class="records-table-wrap">
             <table class="weight-records-table{{ $records->isNotEmpty() ? ' has-records' : '' }}" id="weight-records-table">
                 <colgroup>
-                    <col style="width: 22%">
-                    <col style="width: 20%">
-                    <col style="width: 22%">
+                    <col style="width: 16%">
+                    <col style="width: 12%"><col style="width: 12%"><col style="width: 12%">
                     <col style="width: 18%">
-                    <col style="width: 18%">
+                    <col style="width: 13%">
+                    <col style="width: 17%">
                 </colgroup>
                 <thead>
                     <tr>
                         <th scope="col">Date &amp; time</th>
-                        <th scope="col">Weight</th>
+                        <th scope="col">Gross Weight</th><th scope="col">Tare Weight</th><th scope="col">Net Weight</th>
                         <th scope="col">Weight range</th>
                         <th scope="col">Price</th>
                         <th scope="col">Receipt</th>
@@ -99,11 +99,13 @@
                                 $recordDate = \Carbon\CarbonImmutable::instance($recordDate)->setTimezone('Asia/Manila');
                             }
                             $dateForFilter = $recordDate instanceof \DateTimeInterface ? $recordDate->format(DATE_ATOM) : (string) $recordDate;
-                            $weightKg = (float) data_get($record, 'weight_kg', data_get($record, 'weight', 0));
+                            $grossKg = (float) data_get($record, 'gross_weight_kg', data_get($record, 'weight_kg', 0));
+                            $tareKg = (float) data_get($record, 'tare_weight_kg', 0);
+                            $netKg = (float) data_get($record, 'net_weight_kg', data_get($record, 'weight_kg', 0));
                             $recordPrice = (float) data_get($record, 'price', 0);
                             $recordRange = data_get($record, 'range_label', data_get($record, 'weight_range', '—'));
                         @endphp
-                        <tr class="weight-record-row" data-date="{{ $dateForFilter }}" data-weight="{{ $weightKg }}" data-price="{{ $recordPrice }}">
+                        <tr class="weight-record-row" data-date="{{ $dateForFilter }}" data-weight="{{ $netKg }}" data-price="{{ $recordPrice }}">
                             <td>
                                 @if ($recordDate instanceof \DateTimeInterface)
                                     {{ $recordDate->format('M j, Y, g:i A') }}
@@ -111,7 +113,7 @@
                                     {{ $recordDate ?: '—' }}
                                 @endif
                             </td>
-                            <td>{{ number_format($weightKg, 2) }} kg</td>
+                            <td>{{ number_format($grossKg, 3) }} kg</td><td>{{ number_format($tareKg, 3) }} kg</td><td>{{ number_format($netKg, 3) }} kg</td>
                             <td>{{ $recordRange }}</td>
                             <td>₱{{ number_format($recordPrice, 2) }}</td>
                             <td><a class="weight-record-receipt-link" href="{{ route('customer.weight-records.receipt', $record) }}" target="_blank" rel="noopener">Export receipt</a></td>
@@ -119,7 +121,7 @@
                     @empty
                     @endforelse
                     <tr class="records-empty-row" id="records-empty-row" @if ($records->isNotEmpty()) hidden @endif>
-                        <td colspan="5">There are no weight records.</td>
+                        <td colspan="7">There are no weight records.</td>
                     </tr>
                 </tbody>
             </table>

@@ -70,7 +70,7 @@ class AnnouncementController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'content' => ['required', 'string', 'max:5000'],
-            'category' => ['required', Rule::in(['General', 'System Updates', 'Promotions', 'Maintenance', 'Important Notice'])],
+            'category' => ['required', Rule::in(['General', 'System Updates', 'Promotions', 'Maintenance', 'Important Notice', 'Rewards', 'Vouchers'])],
             'publication_option' => ['required', Rule::in(['draft', 'publish', 'schedule', 'notification_only'])],
             'publication_date' => ['nullable', 'required_if:publication_option,schedule', 'date'],
             'publication_time' => ['nullable', 'required_if:publication_option,schedule', 'date_format:H:i'],

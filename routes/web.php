@@ -47,8 +47,6 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         $range = WeightPriceRange::query()->where('is_active', true)
             ->where('min_weight_kg', '<=', $weightKg)
             ->where('max_weight_kg', '>=', $weightKg)->orderBy('min_weight_kg')->first();
-        $saved = Weighing::query()->where('user_id', auth()->id())->latest('weighed_at')->first();
-
         return view('customer.dashboard', [
             'currentWeightKg' => $weightKg,
             'currentWeightAt' => $latest?->measured_at,
@@ -57,15 +55,13 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
             'currentPrice' => $range?->priceFor($weightKg) ?? 0,
             'scaleStatus' => $latest && $latest->measured_at->gt(now()->subSeconds(10)) ? 'Connected' : 'Waiting for scale',
             'weightRecordCount' => Weighing::query()->where('user_id', auth()->id())->count(),
-            'latestWeightKg' => $saved ? (float) $saved->weight_kg : null,
-            'latestWeightPrice' => $saved ? (float) $saved->price : null,
-            'latestWeightAt' => $saved?->weighed_at,
         ]);
     })->name('customer.dashboard');
 
     Route::get('/customer/account', [CustomerAccountController::class, 'show'])->name('customer.account');
     Route::put('/customer/account/profile', [CustomerAccountController::class, 'updateProfile'])->name('customer.account.profile.update');
     Route::put('/customer/account/password', [CustomerAccountController::class, 'updatePassword'])->name('customer.account.password.update');
+    Route::post('/customer/account/rewards/{announcement}/claim', [CustomerAccountController::class, 'claimReward'])->name('customer.account.rewards.claim');
 
     Route::get('/customer/weight-monitoring', function () {
         $latest = \App\Models\WeightReading::query()->latest('measured_at')->first();

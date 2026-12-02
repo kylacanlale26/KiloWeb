@@ -16,14 +16,14 @@
         <section class="announcement-timeline" aria-label="Shop announcements">
             @forelse ($announcements as $announcement)
                 @php
-                    $announcementType = strtolower((string) data_get($announcement, 'type', 'new'));
-                    $tagType = in_array($announcementType, ['new', 'pricing', 'promo'], true) ? $announcementType : 'new';
                     $postedAt = data_get($announcement, 'created_at') ?? data_get($announcement, 'posted_at');
+                    $isNew = $postedAt && \Illuminate\Support\Carbon::parse($postedAt)->gt(now()->subHour());
+                    $tagType = $isNew ? 'new' : (strtolower((string) data_get($announcement, 'category')) === 'promotions' ? 'promo' : '');
                 @endphp
                 <article class="customer-announcement-card">
                     <span class="customer-announcement-dot" aria-hidden="true"></span>
                     <div class="customer-announcement-meta">
-                        <span class="customer-announcement-tag customer-announcement-tag--{{ $tagType }}">{{ ucfirst($tagType) }}</span>
+                        @if ($tagType)<span class="customer-announcement-tag customer-announcement-tag--{{ $tagType }}" @if ($isNew) data-new-expires="{{ \Illuminate\Support\Carbon::parse($postedAt)->addHour()->timestamp * 1000 }}" @endif>{{ ucfirst($tagType) }}</span>@endif
                         @if ($postedAt)
                             <time @if ($postedAt instanceof \DateTimeInterface) datetime="{{ $postedAt->format(DATE_ATOM) }}" @endif>
                                 Posted

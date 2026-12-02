@@ -9,6 +9,7 @@
     $customerId = 'KW-CUST-'.str_pad((string) $customer->getKey(), 3, '0', STR_PAD_LEFT);
     $memberSince = $customer->created_at?->format('F Y') ?? 'Not available';
     $adminContactEmail = config('app.admin_contact_email');
+    $showRewards = session()->has('reward_success');
 @endphp
 
 <div class="customer-account-page">
@@ -31,12 +32,16 @@
         </section>
 
         <div class="account-tabs" role="tablist" aria-label="Account sections">
-            <button class="account-tab is-active" id="account-profile-tab" type="button" role="tab" aria-selected="true" aria-controls="account-profile-panel" data-account-tab="profile">Profile</button>
+            <button class="account-tab{{ $showRewards ? ' is-active' : '' }}" id="account-rewards-tab" type="button" role="tab" aria-selected="{{ $showRewards ? 'true' : 'false' }}" aria-controls="account-rewards-panel" data-account-tab="rewards" tabindex="{{ $showRewards ? '0' : '-1' }}">Rewards and Vouchers</button>
+            <button class="account-tab{{ $showRewards ? '' : ' is-active' }}" id="account-profile-tab" type="button" role="tab" aria-selected="{{ $showRewards ? 'false' : 'true' }}" aria-controls="account-profile-panel" data-account-tab="profile" data-default-tab="profile" tabindex="{{ $showRewards ? '-1' : '0' }}">Profile</button>
             <button class="account-tab" id="account-security-tab" type="button" role="tab" aria-selected="false" aria-controls="account-security-panel" data-account-tab="security" tabindex="-1">Security</button>
         </div>
 
         @if (session('profile_success'))
             <div class="account-notice account-notice--success" role="status">{{ session('profile_success') }}</div>
+        @endif
+        @if (session('reward_success'))
+            <div class="account-notice account-notice--success" role="status">{{ session('reward_success') }}</div>
         @endif
         @if (session('password_success'))
             <div class="account-notice account-notice--success" role="status">{{ session('password_success') }}</div>
@@ -45,7 +50,26 @@
         <div class="account-feedback" id="account-feedback" role="status" hidden></div>
 
         <div class="account-page-grid">
-        <section class="account-tab-panel" id="account-profile-panel" role="tabpanel" aria-labelledby="account-profile-tab" data-account-panel="profile">
+        <section class="account-tab-panel" id="account-rewards-panel" role="tabpanel" aria-labelledby="account-rewards-tab" data-account-panel="rewards" @unless ($showRewards) hidden @endunless>
+            <section class="account-panel" aria-labelledby="rewards-heading">
+                <div class="account-panel-heading"><div><h2 id="rewards-heading">Rewards and Vouchers</h2><p>Claim rewards and vouchers available to you.</p></div></div>
+                <div class="account-rewards-list">
+                    @forelse (($rewards ?? collect()) as $reward)
+                        <article class="account-reward-card">
+                            <div><span class="account-reward-category">{{ $reward->category === 'Vouchers' ? 'Voucher' : 'Reward' }}</span><h3>{{ $reward->title }}</h3><p>{{ $reward->content }}</p></div>
+                            @if ($reward->claimed)
+                                <button class="account-primary-button" type="button" disabled>Claimed</button>
+                            @else
+                                <form method="POST" action="{{ route('customer.account.rewards.claim', $reward) }}">@csrf<button class="account-primary-button" type="submit">Claim</button></form>
+                            @endif
+                        </article>
+                    @empty
+                        <p class="account-rewards-empty">No rewards or vouchers are available right now.</p>
+                    @endforelse
+                </div>
+            </section>
+        </section>
+        <section class="account-tab-panel" id="account-profile-panel" role="tabpanel" aria-labelledby="account-profile-tab" data-account-panel="profile" @if ($showRewards) hidden @endif>
             <section class="account-panel" aria-labelledby="personal-information-heading">
                 <div class="account-panel-heading">
                     <div><h2 id="personal-information-heading">Personal Information</h2></div>

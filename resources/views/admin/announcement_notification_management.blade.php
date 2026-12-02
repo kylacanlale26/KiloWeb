@@ -40,7 +40,7 @@
                         <label class="visually-hidden" for="announcement-category-filter">Filter by category</label>
                         <select id="announcement-category-filter">
                             <option value="all">All categories</option>
-                            <option>General</option><option>System Updates</option><option>Promotions</option><option>Maintenance</option><option>Important Notice</option>
+                            <option>General</option><option>System Updates</option><option>Promotions</option><option>Maintenance</option><option>Important Notice</option><option>Rewards</option><option>Vouchers</option>
                         </select>
                         <label class="visually-hidden" for="announcement-date-field">Date filter field</label>
                         <select id="announcement-date-field" aria-label="Filter date by">
@@ -116,7 +116,7 @@
             <label for="announcement-category">Category</label>
             <select id="announcement-category" name="category" required>
                 <option value="">Select a category</option>
-                <option>General</option><option>System Updates</option><option>Promotions</option><option>Maintenance</option><option>Important Notice</option>
+                <option>General</option><option>System Updates</option><option>Promotions</option><option>Maintenance</option><option>Important Notice</option><option>Rewards</option><option>Vouchers</option>
             </select>
             <label for="announcement-recipient">Send to Customer <span>(optional; leave as All customers to make this public)</span></label>
             <select id="announcement-recipient" name="recipient_user_id">

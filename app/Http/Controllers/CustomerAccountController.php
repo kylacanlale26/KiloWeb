@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Models\Announcement;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -13,7 +15,28 @@ class CustomerAccountController extends Controller
 {
     public function show(Request $request): View
     {
-        return view('customer.account', ['customer' => $request->user()]);
+        $customer = $request->user();
+        $rewards = Announcement::query()->whereIn('category', ['Rewards', 'Vouchers'])
+            ->where(fn ($query) => $query->where('status', 'Published')->orWhere(fn ($scheduled) => $scheduled->where('status', 'Scheduled')->whereNotNull('publication_at')->where('publication_at', '<=', now())))
+            ->where(fn ($query) => $query->whereNull('publication_at')->orWhere('publication_at', '<=', now()))
+            ->where(fn ($query) => $query->whereNull('expiration_date')->orWhereDate('expiration_date', '>=', today()))
+            ->where(fn ($query) => $query->whereNull('recipient_user_id')->orWhere('recipient_user_id', $customer->id))
+            ->withExists(['claims as claimed' => fn ($query) => $query->where('user_id', $customer->id)])
+            ->latest('publication_at')->get();
+        return view('customer.account', compact('customer', 'rewards'));
+    }
+
+    public function claimReward(Request $request, Announcement $announcement): RedirectResponse
+    {
+        abort_unless(in_array($announcement->category, ['Rewards', 'Vouchers'], true) && $announcement->isVisibleToCustomers($request->user()), 404);
+        DB::table('reward_claims')->insertOrIgnore([
+            'user_id' => $request->user()->id,
+            'announcement_id' => $announcement->id,
+            'claimed_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        return back()->with('reward_success', 'Reward claimed successfully.');
     }
 
     public function updateProfile(Request $request): JsonResponse|RedirectResponse

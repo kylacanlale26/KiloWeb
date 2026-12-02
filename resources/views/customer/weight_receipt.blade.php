@@ -50,8 +50,13 @@
                 <dd>{{ $weighing->weighed_at?->setTimezone('Asia/Manila')->format('F j, Y, g:i A') ?? '—' }} (Asia/Manila)</dd>
             </div>
             <div class="receipt-row">
-                <dt>Weight</dt>
-                <dd>{{ number_format((float) $weighing->weight_kg, 3) }} kg</dd>
+                <dt>Gross Weight</dt>
+                <dd>{{ number_format((float) $weighing->gross_weight_kg, 3) }} kg</dd>
+            </div>
+            <div class="receipt-row"><dt>Tare Weight</dt><dd>{{ number_format((float) $weighing->tare_weight_kg, 3) }} kg</dd></div>
+            <div class="receipt-row">
+                <dt>Net Weight</dt>
+                <dd>{{ number_format((float) $weighing->net_weight_kg, 3) }} kg</dd>
             </div>
             <div class="receipt-row">
                 <dt>Weight range</dt>

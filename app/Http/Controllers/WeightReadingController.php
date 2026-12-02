@@ -49,7 +49,6 @@ class WeightReadingController extends Controller
             ->where('min_weight_kg', '<=', $weightKg)
             ->where('max_weight_kg', '>=', $weightKg)
             ->orderBy('min_weight_kg')->first();
-        $lastSaved = Weighing::query()->where('user_id', $request->user()->id)->latest('weighed_at')->first();
 
         return response()->json([
             'weight_kg' => $weightKg,
@@ -60,11 +59,6 @@ class WeightReadingController extends Controller
             'range_max_kg' => $range ? (float) $range->max_weight_kg : 0,
             'matched_range' => $range !== null,
             'weight_record_count' => Weighing::query()->where('user_id', $request->user()->id)->count(),
-            'latest_saved' => $lastSaved ? [
-                'weight_kg' => (float) $lastSaved->weight_kg,
-                'price' => (float) $lastSaved->price,
-                'weighed_at' => $lastSaved->weighed_at->toIso8601String(),
-            ] : null,
             'price_ranges' => WeightPriceRange::query()->where('is_active', true)->orderBy('min_weight_kg')->get()->map(fn ($item) => [
                 'min_kg' => (float) $item->min_weight_kg,
                 'max_kg' => (float) $item->max_weight_kg,

@@ -27,6 +27,11 @@ class Announcement extends Model
         return $this->belongsTo(User::class, 'recipient_user_id');
     }
 
+    public function claims(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\RewardClaim::class);
+    }
+
     public function isVisibleToCustomers(User $user): bool
     {
         return ($this->recipient_user_id === null || (int) $this->recipient_user_id === (int) $user->id)

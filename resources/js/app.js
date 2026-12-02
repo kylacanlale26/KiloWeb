@@ -11,6 +11,7 @@ import './admin/account_management.js';
 import './admin/announcement_notification_management.js';
 import './loading_screen.js';
 import './customer/account.js';
+import './customer/announcement.js';
 
 import faviconUrl from '../logo/kiloweb_favicon.svg?no-inline';
 import logoUrl from '../logo/kiloweb_logo.svg?no-inline';

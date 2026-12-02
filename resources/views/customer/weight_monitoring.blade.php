@@ -18,7 +18,7 @@
         <h1 class="weight-monitoring-title">Weight Monitor</h1>
 
         <section class="monitor-current-weight" aria-labelledby="monitor-current-weight-heading" data-weight-display data-weight-updates-range data-weight-grams="{{ $currentWeightKg * 1000 }}" data-latest-weight-url="{{ route('customer.weight-monitoring.latest') }}">
-            <h2 id="monitor-current-weight-heading">Current weight</h2>
+            <h2 id="monitor-current-weight-heading">Gross Weight</h2>
             <p class="monitor-current-weight-value"><output data-weight-value>{{ number_format($currentWeightKg, 2) }}</output> <span data-weight-unit-label>kg</span></p>
             <div class="weight-unit-switch" data-weight-unit-selector role="group" aria-label="Current weight display unit">
                 <button type="button" data-weight-unit="kg" aria-pressed="true">Kilograms</button>
@@ -26,9 +26,19 @@
                 <button type="button" data-weight-unit="lb" aria-pressed="false">Pounds</button>
                 <button type="button" data-weight-unit="t" aria-pressed="false">Tons</button>
             </div>
+            <button class="save-weighing-button" type="button" data-capture-gross>Get Gross Weight</button>
+        </section>
+
+        <section class="monitor-current-weight monitor-tare-weight" aria-labelledby="monitor-tare-weight-heading">
+            <h2 id="monitor-tare-weight-heading">Tare Weight</h2>
+            <p class="monitor-current-weight-value"><output data-tare-value>0.00</output> <span data-weight-unit-label>kg</span></p>
+            <button class="save-weighing-button" type="button" data-capture-tare>Get Tare Weight</button>
         </section>
 
         <section class="monitor-summary-cards" aria-label="Current scale details">
+            <article class="monitor-summary-card"><h2>Gross Weight</h2><p><output data-gross-summary>—</output> kg</p></article>
+            <article class="monitor-summary-card"><h2>Tare Weight</h2><p><output data-tare-summary>—</output> kg</p></article>
+            <article class="monitor-summary-card"><h2>Net Weight</h2><p><output data-net-summary>—</output> kg</p></article>
             <article class="monitor-summary-card" data-weight-range-display data-weight-min-grams="{{ $weightRangeMinKg * 1000 }}" data-weight-max-grams="{{ $weightRangeMaxKg * 1000 }}">
                 <h2>Weight range</h2>
                 <p><output data-weight-min>{{ number_format($weightRangeMinKg, 3) }}</output>–<output data-weight-max>{{ number_format($weightRangeMaxKg, 3) }}</output> <span data-weight-unit-label>kg</span></p>
@@ -48,8 +58,8 @@
             </article>
         </section>
 
-        <button class="save-weighing-button" type="button" data-save-weighing-url="{{ route('customer.weighings.store') }}">Save weighing</button>
         <p data-weighing-feedback role="status" hidden></p>
+        <button class="save-weighing-button" type="button" data-save-weighing-url="{{ route('customer.weighings.store') }}" disabled>Save Weighing</button>
 
         <section class="weight-prices-section" aria-labelledby="weight-prices-heading">
             <h2 id="weight-prices-heading">Weight-price ranges</h2>
