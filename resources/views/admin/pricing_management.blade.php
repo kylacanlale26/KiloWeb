@@ -70,7 +70,6 @@
                                 <th scope="col">Minimum Weight</th>
                                 <th scope="col">Maximum Weight</th>
                                 <th scope="col">Price</th>
-                                <th scope="col">Price per Unit</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Date Updated</th>
                                 <th scope="col">Actions</th>
@@ -102,8 +101,6 @@
                     <input id="range-max" name="max_weight_kg" type="number" min="0.001" step="0.001" required>
                     <label for="range-price">Price (₱)</label>
                     <input id="range-price" name="price" type="number" min="0.01" step="0.01" required>
-                    <label for="range-price-per-kg">Price per Unit (₱ / kg, optional)</label>
-                    <input id="range-price-per-kg" name="price_per_kg" type="number" min="0.0001" step="0.0001">
                     <label for="range-status">Status</label>
                     <select id="range-status" name="is_active" required>
                         <option value="1">Active</option>

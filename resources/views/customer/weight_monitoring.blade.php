@@ -79,7 +79,7 @@
                         @forelse ($priceRanges as $range)
                             <tr>
                                 <td>{{ $range->label() }}</td>
-                                <td>₱{{ number_format((float) $range->price, 2) }}{{ $range->price_per_kg !== null ? ' ('.number_format((float) $range->price_per_kg, 2).'/kg)' : '' }}</td>
+                                <td>₱{{ number_format((float) $range->price, 2) }}</td>
                             </tr>
                         @empty
                             <tr class="weight-price-ranges-empty"><td colspan="2">No active weight-price ranges.</td></tr>

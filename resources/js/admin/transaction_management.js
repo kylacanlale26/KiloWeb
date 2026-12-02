@@ -84,8 +84,7 @@
     };
 
     const openDetails = (row) => {
-        const weightGrams = Number(row.dataset.weightGrams || 0);
-        const dateText = row.cells[5]?.textContent.trim() || '—';
+        const dateText = row.cells[7]?.textContent.trim() || '—';
         const status = row.dataset.status || 'No status';
         const values = {
             transactionId: row.dataset.transactionId || '—',
@@ -95,11 +94,10 @@
             customerId: row.dataset.customerId || '—',
             customerEmail: row.dataset.customerEmail || 'Not provided',
             deviceId: row.dataset.deviceId || 'Not provided',
-            weight: `${(weightGrams / 1000).toFixed(2)} kg (${Math.round(weightGrams).toLocaleString()} g)`,
+            grossWeight: `${Number(row.dataset.grossWeightKg || 0).toFixed(3)} kg`,
+            tareWeight: `${Number(row.dataset.tareWeightKg || 0).toFixed(3)} kg`,
+            netWeight: `${Number(row.dataset.netWeightKg || 0).toFixed(3)} kg`,
             weightRange: row.dataset.weightRange || 'Not provided',
-            rate: row.dataset.pricePerRange
-                ? `₱${Number(row.dataset.pricePerRange).toFixed(2)}/kg`
-                : 'Not applicable',
             totalPrice: `₱${Number(row.dataset.totalPrice || 0).toFixed(2)}`,
         };
 
@@ -111,8 +109,8 @@
     };
 
     const exportRows = () => {
-        const header = [...table.querySelectorAll('thead th')].slice(0, 7).map((cell) => cell.textContent.trim());
-        const data = filteredRows.map((row) => [...row.cells].slice(0, 7).map((cell) => cell.textContent.trim()));
+        const header = [...table.querySelectorAll('thead th')].slice(0, 9).map((cell) => cell.textContent.trim());
+        const data = filteredRows.map((row) => [...row.cells].slice(0, 9).map((cell) => cell.textContent.trim()));
         return [header, ...data];
     };
 

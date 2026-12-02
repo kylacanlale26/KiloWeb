@@ -94,16 +94,8 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/customer/weight-records/{weighing}/receipt', function (Weighing $weighing) {
         abort_unless($weighing->user_id === auth()->id(), 404);
 
-        $matchingRange = WeightPriceRange::query()
-            ->where('min_weight_kg', '<=', $weighing->weight_kg)
-            ->where('max_weight_kg', '>=', $weighing->weight_kg)
-            ->orderByDesc('is_active')
-            ->orderBy('min_weight_kg')
-            ->first();
-
         return view('customer.weight_receipt', [
             'weighing' => $weighing,
-            'pricePerKg' => $matchingRange?->price_per_kg,
         ]);
     })->name('customer.weight-records.receipt');
 

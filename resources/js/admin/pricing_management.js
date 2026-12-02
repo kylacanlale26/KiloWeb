@@ -8,7 +8,6 @@
     const minInput = $('#range-min');
     const maxInput = $('#range-max');
     const priceInput = $('#range-price');
-    const unitInput = $('#range-price-per-kg');
     const statusInput = $('#range-status');
     const feedback = $('#pricing-feedback');
     const emptyState = $('#pricing-empty-state');
@@ -77,7 +76,6 @@
                 { text: `${formatKg(item.min_kg)} kg` },
                 { text: `${formatKg(item.max_kg)} kg` },
                 { text: money(item.price), className: 'pricing-price' },
-                { text: item.pricePerKg === null ? '—' : `${money(item.pricePerKg, 4)} / kg` },
                 { text: item.active ? 'Active' : 'Inactive', className: `pricing-status-pill ${item.active ? 'is-active' : 'is-inactive'}` },
                 { text: item.updatedAt },
             ];
@@ -158,7 +156,6 @@
         minInput.value = Number(item.min_kg).toFixed(3);
         maxInput.value = Number(item.max_kg).toFixed(3);
         priceInput.value = item.price;
-        unitInput.value = item.pricePerKg ?? '';
         statusInput.value = item.active ? '1' : '0';
         clearError();
         $('#weight-range-modal-title').textContent = 'Edit Weight Range';
@@ -203,7 +200,7 @@
             showError('This range overlaps an existing active range. Adjust the bounds or set this range to inactive.');
             return;
         }
-        const payload = { min_weight_kg: minKg, max_weight_kg: maxKg, price, price_per_kg: unitInput.value ? Number(unitInput.value) : null, is_active: active };
+        const payload = { min_weight_kg: minKg, max_weight_kg: maxKg, price, is_active: active };
         const wasAdding = editingId === null;
         try {
             const url = wasAdding ? rangesUrl : `${rangesUrl}/${editingId}`;

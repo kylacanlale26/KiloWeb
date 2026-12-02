@@ -62,10 +62,6 @@
                 <dt>Weight range</dt>
                 <dd>{{ $weighing->range_label ?: 'No matching range' }}</dd>
             </div>
-            <div class="receipt-row">
-                <dt>Price per kg</dt>
-                <dd>{{ $pricePerKg === null ? 'Not applicable' : '₱'.number_format((float) $pricePerKg, 2).'/kg' }}</dd>
-            </div>
             <div class="receipt-row total">
                 <dt>Total price</dt>
                 <dd>₱{{ number_format((float) $weighing->price, 2) }}</dd>

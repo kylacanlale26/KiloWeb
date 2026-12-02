@@ -99,7 +99,7 @@
             </div>
         </details>
 
-        <form class="customer-header__logout" method="POST" action="{{ url('/logout') }}">
+        <form class="customer-header__logout" method="POST" action="{{ route('logout', [], false) }}">
             @csrf
             <button type="submit">Logout</button>
         </form>

@@ -41,7 +41,6 @@ class WeightPriceRangeController extends Controller
             'min_weight_kg' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:100000'],
             'max_weight_kg' => ['required', 'numeric', 'decimal:0,3', 'gt:min_weight_kg', 'max:100000'],
             'price' => ['required', 'numeric', 'gt:0', 'max:100000000'],
-            'price_per_kg' => ['nullable', 'numeric', 'gt:0', 'max:100000000'],
             'is_active' => ['required', 'boolean'],
         ]);
     }
@@ -64,7 +63,6 @@ class WeightPriceRangeController extends Controller
             'min_kg' => (float) $range->min_weight_kg,
             'max_kg' => (float) $range->max_weight_kg,
             'price' => (float) $range->price,
-            'pricePerKg' => $range->price_per_kg === null ? null : (float) $range->price_per_kg,
             'active' => (bool) $range->is_active,
             'updatedAt' => $range->updated_at?->format('M j, Y, g:i A') ?? '',
         ];

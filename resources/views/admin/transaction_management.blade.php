@@ -64,7 +64,9 @@
                                 <th scope="col">Transaction ID</th>
                                 <th scope="col">Customer Name</th>
                                 <th scope="col">Customer ID</th>
-                                <th scope="col">Weight</th>
+                                <th scope="col">Gross Weight</th>
+                                <th scope="col">Tare Weight</th>
+                                <th scope="col">Net Weight</th>
                                 <th scope="col">Total Price</th>
                                 <th scope="col">Date &amp; Time</th>
                                 <th scope="col">Status</th>
@@ -78,11 +80,10 @@
                                     $customerName = data_get($transaction, 'customer_name', data_get($transaction, 'customer.name', '—'));
                                     $customerId = data_get($transaction, 'customer_id', data_get($transaction, 'customer.id', '—'));
                                     $customerEmail = data_get($transaction, 'customer_email', data_get($transaction, 'customer.email', ''));
-                                    $transactionWeightGrams = data_get($transaction, 'weight_grams');
-                                    if ($transactionWeightGrams === null) {
-                                        $transactionWeightGrams = (float) data_get($transaction, 'weight_kg', data_get($transaction, 'weight', 0)) * 1000;
-                                    }
-                                    $transactionWeightGrams = (float) $transactionWeightGrams;
+                                    $fallbackWeight = (float) data_get($transaction, 'weight_kg', data_get($transaction, 'weight', 0));
+                                    $grossKg = (float) data_get($transaction, 'gross_weight_kg', $fallbackWeight);
+                                    $tareKg = (float) data_get($transaction, 'tare_weight_kg', 0);
+                                    $netKg = (float) data_get($transaction, 'net_weight_kg', $fallbackWeight);
                                     $transactionPrice = (float) data_get($transaction, 'total_price', data_get($transaction, 'price', 0));
                                     $transactionDate = data_get($transaction, 'created_at') ?? data_get($transaction, 'date_time');
                                     if ($transactionDate instanceof \DateTimeInterface) {
@@ -98,16 +99,19 @@
                                     data-customer-name="{{ $customerName }}"
                                     data-customer-id="{{ $customerId }}"
                                     data-customer-email="{{ $customerEmail }}"
-                                    data-weight-grams="{{ $transactionWeightGrams }}"
+                                    data-gross-weight-kg="{{ $grossKg }}"
+                                    data-tare-weight-kg="{{ $tareKg }}"
+                                    data-net-weight-kg="{{ $netKg }}"
                                     data-weight-range="{{ data_get($transaction, 'weight_range', data_get($transaction, 'applied_weight_price_range', '')) }}"
-                                    data-price-per-range="{{ data_get($transaction, 'price_per_range', data_get($transaction, 'rate', '')) }}"
                                     data-device-id="{{ data_get($transaction, 'device_id', data_get($transaction, 'scale_device_id', '')) }}"
                                     data-total-price="{{ $transactionPrice }}"
                                     data-status="{{ $transactionStatus }}">
                                     <td class="transaction-id-cell">{{ $transactionId }}</td>
                                     <td>{{ $customerName }}</td>
                                     <td>{{ $customerId }}</td>
-                                    <td>{{ number_format($transactionWeightGrams / 1000, 2) }} kg <small>({{ number_format($transactionWeightGrams, 0) }} g)</small></td>
+                                    <td>{{ number_format($grossKg, 3) }} kg</td>
+                                    <td>{{ number_format($tareKg, 3) }} kg</td>
+                                    <td>{{ number_format($netKg, 3) }} kg</td>
                                     <td class="transaction-price-cell">₱{{ number_format($transactionPrice, 2) }}</td>
                                     <td>
                                         @if ($transactionDate instanceof \DateTimeInterface)
@@ -151,7 +155,7 @@
     <div class="transaction-details-grid">
         <section><h3>Transaction Information</h3><dl><dt>Transaction ID</dt><dd data-detail="transactionId">—</dd><dt>Date &amp; Time</dt><dd data-detail="date">—</dd><dt>Status</dt><dd data-detail="status">—</dd></dl></section>
         <section><h3>Customer Information</h3><dl><dt>Customer Name</dt><dd data-detail="customerName">—</dd><dt>Customer ID</dt><dd data-detail="customerId">—</dd><dt>Email</dt><dd data-detail="customerEmail">—</dd></dl></section>
-        <section><h3>Weighing Information</h3><dl><dt>ESP32 Device ID</dt><dd data-detail="deviceId">—</dd><dt>Recorded Weight</dt><dd data-detail="weight">—</dd><dt>Applied Weight-Price Range</dt><dd data-detail="weightRange">—</dd><dt>Price Per Range / Rate</dt><dd data-detail="rate">—</dd><dt>Total Calculated Price</dt><dd data-detail="totalPrice">—</dd></dl></section>
+        <section><h3>Weighing Information</h3><dl><dt>ESP32 Device ID</dt><dd data-detail="deviceId">—</dd><dt>Gross Weight</dt><dd data-detail="grossWeight">—</dd><dt>Tare Weight</dt><dd data-detail="tareWeight">—</dd><dt>Net Weight</dt><dd data-detail="netWeight">—</dd><dt>Applied Weight Range</dt><dd data-detail="weightRange">—</dd><dt>Total Price</dt><dd data-detail="totalPrice">—</dd></dl></section>
     </div>
     <div class="transaction-details-dialog__footer"><button type="button" data-close-details>Back to Transactions</button></div>
 </dialog>

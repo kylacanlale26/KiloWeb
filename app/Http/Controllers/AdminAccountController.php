@@ -68,9 +68,11 @@ class AdminAccountController extends Controller
             'totalWeightKg' => (float) ($user->weighings_sum_weight_kg ?? 0),
             'totalAmountSpent' => (float) ($user->weighings_sum_price ?? 0),
             'recentTransactions' => $recent->map(fn ($weighing) => sprintf(
-                'TRX-%06d · %.2f kg · ₱%.2f · %s',
+                'TRX-%06d · Gross %.3f kg · Tare %.3f kg · Net %.3f kg · ₱%.2f · %s',
                 $weighing->id,
-                (float) $weighing->weight_kg,
+                (float) ($weighing->gross_weight_kg ?? $weighing->weight_kg),
+                (float) ($weighing->tare_weight_kg ?? 0),
+                (float) ($weighing->net_weight_kg ?? $weighing->weight_kg),
                 (float) $weighing->price,
                 $weighing->weighed_at?->format('M j, Y') ?? 'Date unavailable',
             ))->implode('; '),

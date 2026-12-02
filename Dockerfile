@@ -11,8 +11,8 @@ RUN npm run build
 FROM php:8.3-cli
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libonig-dev libpq-dev unzip \
-    && docker-php-ext-install mbstring pdo_pgsql \
+    && apt-get install -y --no-install-recommends libonig-dev libpq-dev libsqlite3-dev unzip \
+    && docker-php-ext-install mbstring pdo_pgsql pdo_sqlite \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

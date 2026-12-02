@@ -109,7 +109,9 @@
                             <tr>
                                 <th scope="col">Transaction ID</th>
                                 <th scope="col">Customer Name</th>
-                                <th scope="col">Weight</th>
+                                <th scope="col">Gross Weight</th>
+                                <th scope="col">Tare Weight</th>
+                                <th scope="col">Net Weight</th>
                                 <th scope="col">Total Price</th>
                                 <th scope="col">Date</th>
                                 <th scope="col">Status</th>
@@ -127,7 +129,10 @@
                                 <tr>
                                     <td>{{ data_get($transaction, 'transaction_id', data_get($transaction, 'id', '—')) }}</td>
                                     <td>{{ data_get($transaction, 'customer_name', '—') }}</td>
-                                    <td>{{ number_format((float) data_get($transaction, 'weight_kg', data_get($transaction, 'weight', 0)), 2) }} kg</td>
+                                    @php($fallbackWeight = (float) data_get($transaction, 'weight_kg', data_get($transaction, 'weight', 0)))
+                                    <td>{{ number_format((float) data_get($transaction, 'gross_weight_kg', $fallbackWeight), 3) }} kg</td>
+                                    <td>{{ number_format((float) data_get($transaction, 'tare_weight_kg', 0), 3) }} kg</td>
+                                    <td>{{ number_format((float) data_get($transaction, 'net_weight_kg', $fallbackWeight), 3) }} kg</td>
                                     <td>₱{{ number_format((float) data_get($transaction, 'total_price', data_get($transaction, 'price', 0)), 2) }}</td>
                                     <td>
                                         @if ($transactionDate instanceof \DateTimeInterface)
@@ -139,7 +144,7 @@
                                     <td><span class="admin-status-pill">{{ $transactionStatus ?: 'No status' }}</span></td>
                                 </tr>
                             @empty
-                                <tr class="admin-dashboard-empty-row"><td class="admin-empty-cell" colspan="6">No recent transactions are available.</td></tr>
+                                <tr class="admin-dashboard-empty-row"><td class="admin-empty-cell" colspan="8">No recent transactions are available.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

@@ -63,7 +63,6 @@ class WeightReadingController extends Controller
                 'min_kg' => (float) $item->min_weight_kg,
                 'max_kg' => (float) $item->max_weight_kg,
                 'price' => (float) $item->price,
-                'price_per_kg' => $item->price_per_kg === null ? null : (float) $item->price_per_kg,
             ])->values(),
         ]);
     }

@@ -39,9 +39,7 @@
                 if (rangeUnit) rangeUnit.textContent = labels[unit];
             }
 
-            const computedPrice = matchingRange
-                ? (matchingRange.price_per_kg === null ? Number(matchingRange.price) : Number(matchingRange.price_per_kg) * effectiveWeightKg)
-                : 0;
+            const computedPrice = matchingRange ? Number(matchingRange.price) : 0;
             scope?.querySelectorAll('[data-current-price]').forEach((price) => { price.textContent = formatter.format(computedPrice); });
             const status = scope?.querySelector('[data-current-scale-status]');
             const isOnline = reading.measured_at && Date.now() - Date.parse(reading.measured_at) < 10_000;
@@ -69,7 +67,7 @@
                         const rangeCell = document.createElement('td');
                         rangeCell.textContent = `${rangeFormatter.format(item.min_kg)}–${rangeFormatter.format(item.max_kg)} kg`;
                         const priceCell = document.createElement('td');
-                        priceCell.textContent = `₱${Number(item.price).toFixed(2)}${item.price_per_kg === null ? '' : ` (${Number(item.price_per_kg).toFixed(2)}/kg)`}`;
+                        priceCell.textContent = `₱${Number(item.price).toFixed(2)}`;
                         row.append(rangeCell, priceCell);
                         table.append(row);
                     });
