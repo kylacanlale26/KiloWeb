@@ -14,7 +14,7 @@ class AnnouncementController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Announcement::query()->latest('created_at')->get()->map(fn (Announcement $item) => $this->format($item)));
+        return response()->json(Announcement::query()->with('recipient:id,name,email')->latest('created_at')->get()->map(fn (Announcement $item) => $this->format($item)));
     }
 
     public function store(Request $request): JsonResponse
@@ -23,7 +23,7 @@ class AnnouncementController extends Controller
         $item = Announcement::create($this->announcementData($data, $request->user()->id));
         $this->storeAttachment($request, $item);
 
-        return response()->json($this->format($item->refresh()), 201);
+        return response()->json($this->format($item->refresh()->load('recipient:id,name,email')), 201);
     }
 
     public function update(Request $request, Announcement $announcement): JsonResponse
@@ -32,7 +32,7 @@ class AnnouncementController extends Controller
         $announcement->fill($this->announcementData($data, $announcement->created_by))->save();
         $this->storeAttachment($request, $announcement);
 
-        return response()->json($this->format($announcement->refresh()));
+        return response()->json($this->format($announcement->refresh()->load('recipient:id,name,email')));
     }
 
     public function updateStatus(Request $request, Announcement $announcement): JsonResponse
@@ -57,7 +57,7 @@ class AnnouncementController extends Controller
 
     public function attachment(Request $request, Announcement $announcement): BinaryFileResponse
     {
-        abort_unless($request->user()->role === 'admin' || $announcement->isVisibleToCustomers(), 404);
+        abort_unless($request->user()->role === 'admin' || $announcement->isVisibleToCustomers($request->user()), 404);
         abort_unless($announcement->attachment_path && Storage::disk('local')->exists($announcement->attachment_path), 404);
 
         return response()->file(Storage::disk('local')->path($announcement->attachment_path), [
@@ -77,6 +77,7 @@ class AnnouncementController extends Controller
             'publication_date' => ['nullable', 'required_if:publication_option,schedule', 'date'],
             'publication_time' => ['nullable', 'required_if:publication_option,schedule', 'date_format:H:i'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:publication_date'],
+            'recipient_user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'customer'))],
             'attachment' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,pdf', 'max:5120'],
         ]);
     }
@@ -97,6 +98,7 @@ class AnnouncementController extends Controller
 
         return [
             'created_by' => $creatorId,
+            'recipient_user_id' => $data['recipient_user_id'] ?? null,
             'title' => $data['title'],
             'content' => $data['content'],
             'category' => $data['category'],
@@ -125,6 +127,9 @@ class AnnouncementController extends Controller
             'title' => $announcement->title,
             'content' => $announcement->content,
             'category' => $announcement->category,
+            'recipientUserId' => $announcement->recipient_user_id,
+            'recipientName' => $announcement->recipient?->name,
+            'recipientEmail' => $announcement->recipient?->email,
             'createdAt' => $announcement->created_at?->toIso8601String(),
             'publicationAt' => $announcement->publication_at?->toIso8601String(),
             'expirationDate' => $announcement->expiration_date?->toDateString(),

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Announcement extends Model
 {
     protected $fillable = [
-        'created_by', 'title', 'content', 'category', 'status', 'publication_at', 'expiration_date',
+        'created_by', 'recipient_user_id', 'title', 'content', 'category', 'status', 'publication_at', 'expiration_date',
         'attachment_path', 'attachment_name', 'attachment_type',
     ];
 
@@ -22,9 +22,15 @@ class Announcement extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function isVisibleToCustomers(): bool
+    public function recipient(): BelongsTo
     {
-        return in_array($this->status, ['Published', 'Scheduled'], true)
+        return $this->belongsTo(User::class, 'recipient_user_id');
+    }
+
+    public function isVisibleToCustomers(User $user): bool
+    {
+        return ($this->recipient_user_id === null || (int) $this->recipient_user_id === (int) $user->id)
+            && in_array($this->status, ['Published', 'Scheduled'], true)
             && (! $this->publication_at || $this->publication_at->lte(now()))
             && (! $this->expiration_date || $this->expiration_date->endOfDay()->gte(now()));
     }

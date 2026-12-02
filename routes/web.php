@@ -11,6 +11,7 @@ use App\Http\Controllers\WeightReadingController;
 use App\Http\Controllers\WeightPriceRangeController;
 use App\Http\Controllers\WeighingController;
 use App\Models\Weighing;
+use App\Models\User;
 use App\Models\WeightPriceRange;
 
 Route::get('/', function () {
@@ -21,6 +22,7 @@ Route::get('/', function () {
     }
 
     $announcements = \App\Models\Announcement::query()
+        ->whereNull('recipient_user_id')
         ->where('status', 'Published')
         ->where(fn ($query) => $query->whereNull('publication_at')->orWhere('publication_at', '<=', now()))
         ->where(fn ($query) => $query->whereNull('expiration_date')->orWhereDate('expiration_date', '>=', today()))
@@ -100,6 +102,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
                 });
             })
             ->where(fn ($query) => $query->whereNull('expiration_date')->orWhereDate('expiration_date', '>=', today()))
+            ->where(fn ($query) => $query->whereNull('recipient_user_id')->orWhere('recipient_user_id', auth()->id()))
             ->latest('publication_at')->get()->map(fn ($item) => [
                 'title' => $item->title,
                 'description' => $item->content,
@@ -134,7 +137,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     })->name('admin.account-management');
 
     Route::get('/admin/announcements', function () {
-        return view('admin.announcement_notification_management');
+        $customers = User::query()->where('role', 'customer')->orderBy('name')->get(['id', 'name', 'email', 'account_status']);
+        return view('admin.announcement_notification_management', compact('customers'));
     })->name('admin.announcements');
     Route::get('/admin/announcements/data', [AnnouncementController::class, 'index'])->name('admin.announcements.data');
     Route::post('/admin/announcements', [AnnouncementController::class, 'store'])->name('admin.announcements.store');

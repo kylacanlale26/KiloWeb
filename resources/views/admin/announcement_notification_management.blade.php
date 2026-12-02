@@ -76,6 +76,7 @@
                         <thead><tr>
                             <th scope="col">Announcement</th>
                             <th scope="col">Category</th>
+                            <th scope="col">Audience</th>
                             <th scope="col">Date Created</th>
                             <th scope="col">Publication Date</th>
                             <th scope="col">Expiration Date</th>
@@ -115,6 +116,13 @@
             <select id="announcement-category" name="category" required>
                 <option value="">Select a category</option>
                 <option>General</option><option>System Updates</option><option>Promotions</option><option>Maintenance</option><option>Important Notice</option>
+            </select>
+            <label for="announcement-recipient">Send to Customer <span>(optional; leave as All customers to make this public)</span></label>
+            <select id="announcement-recipient" name="recipient_user_id">
+                <option value="">All customers</option>
+                @foreach ($customers as $customer)
+                    <option value="{{ $customer->id }}">{{ $customer->name }} — {{ $customer->email }} ({{ $customer->account_status }})</option>
+                @endforeach
             </select>
             <label for="announcement-attachment">Optional Image or Attachment <span>(image or PDF, up to 5 MB)</span></label>
             <input id="announcement-attachment" name="attachment" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">

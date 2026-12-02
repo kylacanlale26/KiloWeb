@@ -12,6 +12,7 @@ class CustomerNotificationController extends Controller
     public function markAllRead(Request $request): RedirectResponse
     {
         $announcementIds = Announcement::query()
+            ->where(fn ($query) => $query->whereNull('recipient_user_id')->orWhere('recipient_user_id', $request->user()->id))
             ->where(fn ($query) => $query->where('status', 'Published')->orWhere(function ($scheduled) {
                 $scheduled->where('status', 'Scheduled')->whereNotNull('publication_at')->where('publication_at', '<=', now());
             }))

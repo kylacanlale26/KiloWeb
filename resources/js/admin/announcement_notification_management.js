@@ -143,6 +143,13 @@
             categoryCell.textContent = item.category;
             row.append(categoryCell);
 
+            const audienceCell = document.createElement('td');
+            audienceCell.className = 'announcement-category';
+            audienceCell.textContent = item.recipientName
+                ? `${item.recipientName}${item.recipientEmail ? ` (${item.recipientEmail})` : ''}`
+                : 'All customers';
+            row.append(audienceCell);
+
             [formatDate(item.createdAt), formatDate(item.publicationAt, true), formatDate(item.expirationDate)].forEach((text) => {
                 const cell = document.createElement('td');
                 cell.textContent = text;
@@ -243,6 +250,7 @@
         $('#announcement-title').value = item.title;
         $('#announcement-content').value = item.content;
         $('#announcement-category').value = item.category;
+        $('#announcement-recipient').value = item.recipientUserId ? String(item.recipientUserId) : '';
         $('#announcement-attachment').value = '';
         setAttachmentPreview($('#announcement-attachment-preview'), attachedAsset);
         $('#announcement-publication-option').value = schedule || item.status === 'Scheduled' ? 'schedule' : (item.status === 'Published' ? 'publish' : 'draft');
@@ -308,6 +316,7 @@
         if (expirationDate && option === 'schedule' && new Date(`${expirationDate}T23:59:59`).getTime() <= new Date(`${pubDate}T${pubTime}`).getTime()) { setFormError('Expiration date must be after the publication date.'); return; }
         const body = new FormData();
         body.append('title', title); body.append('content', content); body.append('category', category); body.append('publication_option', option);
+        body.append('recipient_user_id', $('#announcement-recipient').value);
         if (option === 'schedule') { body.append('publication_date', pubDate); body.append('publication_time', pubTime); }
         if (expirationDate) body.append('expiration_date', expirationDate);
         const file = $('#announcement-attachment').files?.[0]; if (file) body.append('attachment', file);

@@ -19,6 +19,7 @@
                 $join->on('announcements.id', '=', 'notification_reads.announcement_id')
                     ->where('notification_reads.user_id', '=', auth()->id());
             })
+            ->where(fn ($query) => $query->whereNull('announcements.recipient_user_id')->orWhere('announcements.recipient_user_id', auth()->id()))
             ->where(fn ($query) => $query->where('announcements.status', 'Published')->orWhere(function ($scheduled) {
                 $scheduled->where('announcements.status', 'Scheduled')->whereNotNull('announcements.publication_at')->where('announcements.publication_at', '<=', now());
             }))
