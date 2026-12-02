@@ -6,7 +6,6 @@
         'admin/weight-pricing' => 'weight-pricing',
         'admin/account-management' => 'account-management',
         'admin/announcements' => 'announcements',
-        'admin/reports' => 'reports',
         default => null,
     };
 @endphp
@@ -44,10 +43,6 @@
         <a href="{{ url('/admin/announcements') }}" @class(['admin-sidebar__link', 'is-active' => $active === 'announcements']) @if ($active === 'announcements') aria-current="page" @endif title="Announcements">
             <img src="{{ Vite::asset('resources/icons/announcement.svg') }}" alt="">
             <span>Announcements</span>
-        </a>
-        <a href="{{ url('/admin/reports') }}" @class(['admin-sidebar__link', 'is-active' => $active === 'reports']) @if ($active === 'reports') aria-current="page" @endif title="Reports">
-            <img src="{{ Vite::asset('resources/icons/reports.svg') }}" alt="">
-            <span>Reports</span>
         </a>
     </nav>
 </aside>

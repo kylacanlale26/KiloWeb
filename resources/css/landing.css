@@ -343,6 +343,8 @@ body {
 
 .announcement-card p {
     padding-left: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .empty-state {

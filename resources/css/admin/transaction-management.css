@@ -23,10 +23,12 @@
 }
 
 .transaction-records-panel {
+    min-width: 0;
     padding: 20px;
     border: 1px solid #d9d9d9;
     border-radius: 12px;
     background: #fff;
+    container: transaction-records / inline-size;
 }
 
 .transaction-panel-heading {
@@ -102,10 +104,11 @@
 
 .transaction-filters {
     display: grid;
-    grid-template-columns: minmax(220px, 1fr) auto minmax(150px, 190px) auto minmax(150px, 190px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 190px) auto minmax(0, 190px);
     align-items: center;
     gap: 10px;
     margin-bottom: 16px;
+    min-width: 0;
 }
 
 .transaction-filters > label:not(.visually-hidden) {
@@ -115,6 +118,7 @@
 
 .transaction-filters input {
     width: 100%;
+    min-width: 0;
     min-height: 38px;
     padding: 7px 10px;
     border: 1px solid #c8d1d9;
@@ -289,6 +293,10 @@
 }
 
 .transaction-details-dialog {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
     width: min(720px, calc(100% - 32px));
     max-height: min(85vh, 800px);
     padding: 0;
@@ -420,6 +428,53 @@
 
     .transaction-pagination {
         flex-wrap: wrap;
+    }
+}
+
+@container transaction-records (max-width: 760px) {
+    .transaction-filters {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        row-gap: 7px;
+    }
+
+    .transaction-filters #transaction-search {
+        grid-column: 1 / -1;
+    }
+
+    .transaction-filters label[for="transaction-date-from"] {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .transaction-filters #transaction-date-from {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .transaction-filters label[for="transaction-date-to"] {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .transaction-filters #transaction-date-to {
+        grid-column: 2;
+        grid-row: 3;
+    }
+}
+
+@container transaction-records (max-width: 420px) {
+    .transaction-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .transaction-filters #transaction-search,
+    .transaction-filters label[for="transaction-date-from"],
+    .transaction-filters #transaction-date-from,
+    .transaction-filters label[for="transaction-date-to"],
+    .transaction-filters #transaction-date-to {
+        grid-column: 1;
+        grid-row: auto;
     }
 }
 

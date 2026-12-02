@@ -8,7 +8,6 @@ import './admin/transaction_management.js';
 import './admin/pricing_management.js';
 import './admin/account_management.js';
 import './admin/announcement_notification_management.js';
-import './admin/reports.js';
 import './loading_screen.js';
 import './customer/account.js';
 
@@ -22,11 +21,10 @@ import customerIcon from '../icons/customer.svg?no-inline';
 import dashboardIcon from '../icons/dashboard.svg?no-inline';
 import filterIcon from '../icons/filter.svg?no-inline';
 import priceIcon from '../icons/price.svg?no-inline';
-import reportsIcon from '../icons/reports.svg?no-inline';
 import salesIcon from '../icons/sales.svg?no-inline';
 import transactionIcon from '../icons/transaction.svg?no-inline';
 import transactionsIcon from '../icons/transactions.svg?no-inline';
 import notificationsIcon from '../icons/notifications.svg?no-inline';
 import notificationsUnreadIcon from '../icons/notifications_unread.svg?no-inline';
 
-window.kilowebAssets = { faviconUrl, logoUrl, accountsIcon, analyticsIcon, announcementIcon, closeIcon, customerIcon, dashboardIcon, filterIcon, notificationsIcon, notificationsUnreadIcon, priceIcon, reportsIcon, salesIcon, transactionIcon, transactionsIcon };
+window.kilowebAssets = { faviconUrl, logoUrl, accountsIcon, analyticsIcon, announcementIcon, closeIcon, customerIcon, dashboardIcon, filterIcon, notificationsIcon, notificationsUnreadIcon, priceIcon, salesIcon, transactionIcon, transactionsIcon };

@@ -56,13 +56,23 @@
     <div class="customer-header__actions">
         <details class="customer-header__notifications" id="customer-notifications">
             <summary aria-label="Notifications{{ $unreadNotifications->isNotEmpty() ? ', unread items' : '' }}" title="Notifications">
-                <img src="{{ Vite::asset($unreadNotifications->isNotEmpty() ? 'resources/icons/notifications_unread.svg' : 'resources/icons/notifications.svg') }}" alt="">
+                <span
+                    class="customer-header__notification-icon{{ $unreadNotifications->isNotEmpty() ? ' is-active' : '' }}"
+                    style="--notification-icon: url('{{ Vite::asset('resources/icons/notifications.svg') }}')"
+                    aria-hidden="true"
+                ></span>
                 @if ($unreadNotifications->isNotEmpty())
                     <span class="customer-header__notification-count">{{ $unreadNotifications->count() > 99 ? '99+' : $unreadNotifications->count() }}</span>
                 @endif
             </summary>
             <div class="customer-notification-popover" aria-label="Notifications list">
                 <h2>Notifications</h2>
+                @if ($unreadNotifications->isNotEmpty())
+                    <form method="POST" action="{{ route('customer.notifications.read') }}">
+                        @csrf
+                        <button class="customer-notification-mark-read" type="submit">Mark all as read</button>
+                    </form>
+                @endif
                 @if ($customerNotifications->isEmpty())
                     <p class="customer-notification-empty">No notifications</p>
                 @else
@@ -85,12 +95,6 @@
                             </li>
                         @endforeach
                     </ul>
-                @endif
-                @if ($unreadNotifications->isNotEmpty())
-                    <form method="POST" action="{{ route('customer.notifications.read') }}">
-                        @csrf
-                        <button class="customer-notification-mark-read" type="submit">Mark all as read</button>
-                    </form>
                 @endif
             </div>
         </details>

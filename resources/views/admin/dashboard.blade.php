@@ -119,6 +119,9 @@
                             @forelse ($transactions as $transaction)
                                 @php
                                     $transactionDate = data_get($transaction, 'created_at') ?? data_get($transaction, 'date_time', data_get($transaction, 'date'));
+                                    if ($transactionDate instanceof \DateTimeInterface) {
+                                        $transactionDate = \Carbon\CarbonImmutable::instance($transactionDate)->setTimezone('Asia/Manila');
+                                    }
                                     $transactionStatus = data_get($transaction, 'status', '');
                                 @endphp
                                 <tr>

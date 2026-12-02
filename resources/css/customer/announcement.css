@@ -89,19 +89,24 @@
 }
 
 .customer-announcement-meta time {
+    color: #fff;
     font-size: clamp(14px, 1.4vw, 17px);
 }
 
 .customer-announcement-card h2 {
     margin: 10px 0 8px;
+    color: #fff;
     font-size: clamp(20px, 2.2vw, 28px);
     line-height: 1.2;
 }
 
 .customer-announcement-card p {
     margin: 0;
+    color: #fff;
     font-size: clamp(14px, 1.35vw, 17px);
     line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .customer-announcements-empty {

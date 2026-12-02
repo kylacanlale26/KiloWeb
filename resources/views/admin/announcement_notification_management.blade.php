@@ -76,6 +76,7 @@
                         <thead><tr>
                             <th scope="col">Announcement</th>
                             <th scope="col">Category</th>
+                            <th scope="col">Publication</th>
                             <th scope="col">Audience</th>
                             <th scope="col">Date Created</th>
                             <th scope="col">Publication Date</th>
@@ -124,9 +125,6 @@
                     <option value="{{ $customer->id }}">{{ $customer->name }} — {{ $customer->email }} ({{ $customer->account_status }})</option>
                 @endforeach
             </select>
-            <label for="announcement-attachment">Optional Image or Attachment <span>(image or PDF, up to 5 MB)</span></label>
-            <input id="announcement-attachment" name="attachment" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
-            <div class="announcement-attachment-preview" id="announcement-attachment-preview" hidden></div>
         </fieldset>
         <fieldset>
             <legend>Publication Settings</legend>
@@ -135,7 +133,9 @@
                 <option value="draft">Save as Draft</option>
                 <option value="publish">Publish Immediately</option>
                 <option value="schedule">Schedule Publication</option>
+                <option value="notification_only">Notification only</option>
             </select>
+            <p class="announcement-notification-only-help" id="announcement-notification-only-help" hidden>The notification will appear in the customer’s notification list and will not appear on announcement pages.</p>
             <div class="announcement-schedule-fields" id="announcement-schedule-fields" hidden>
                 <div>
                     <label for="announcement-publication-date">Publication Date</label>

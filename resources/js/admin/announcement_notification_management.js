@@ -10,8 +10,6 @@
     const emptyState = $('#announcement-empty-state');
     const tableWrap = $('#announcement-table-wrap');
     const pagination = $('#announcement-pagination');
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
-    const maxFileSize = 5 * 1024 * 1024;
     let announcements = [];
     const apiUrl = document.querySelector('[data-announcements-url]')?.dataset.announcementsUrl || '/admin/announcements/data';
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -26,9 +24,6 @@
     let filtered = [];
     let page = 1;
     let editingId = null;
-    let attachedAsset = null;
-    let assetFromExisting = null;
-    let keepAttachmentOnClose = false;
 
     const localDateTime = (date) => {
         const two = (number) => String(number).padStart(2, '0');
@@ -104,7 +99,7 @@
         options.className = 'announcement-actions-options';
         const actions = [['view', 'View'], ['edit', 'Edit']];
         if (item.status === 'Draft') actions.push(['publish', 'Publish']);
-        if (item.status !== 'Archived') actions.push(['schedule', 'Schedule']);
+        if (item.status !== 'Archived' && !item.notificationOnly) actions.push(['schedule', 'Schedule']);
         if (item.status === 'Published') actions.push(['unpublish', 'Unpublish']);
         if (item.status !== 'Archived') actions.push(['archive', 'Archive']);
         actions.push(['delete', 'Delete', 'is-danger']);
@@ -142,6 +137,11 @@
             categoryCell.className = 'announcement-category';
             categoryCell.textContent = item.category;
             row.append(categoryCell);
+
+            const publicationCell = document.createElement('td');
+            publicationCell.className = 'announcement-category';
+            publicationCell.textContent = item.notificationOnly ? 'Notification only' : 'Announcement';
+            row.append(publicationCell);
 
             const audienceCell = document.createElement('td');
             audienceCell.className = 'announcement-category';
@@ -222,17 +222,15 @@
         $('#announcement-schedule-fields').hidden = !schedule;
         $('#announcement-publication-date').required = schedule;
         $('#announcement-publication-time').required = schedule;
+        $('#announcement-notification-only-help').hidden = option !== 'notification_only';
         $('#announcement-submit').textContent = option === 'schedule'
             ? 'Schedule Announcement'
-            : (option === 'draft' ? 'Save Draft' : 'Publish Announcement');
+            : (option === 'notification_only' ? 'Send Notification' : (option === 'draft' ? 'Save Draft' : 'Publish Announcement'));
         $('#announcement-save-draft').hidden = option === 'draft';
     };
     const openCreate = () => {
         editingId = null;
         form.reset();
-        attachedAsset = null;
-        assetFromExisting = null;
-        setAttachmentPreview($('#announcement-attachment-preview'), null);
         $('#announcement-form-title').textContent = 'Create Announcement';
         $('#announcement-publication-option').value = 'draft';
         $('#announcement-publication-date').value = '';
@@ -245,15 +243,11 @@
     };
     const openEdit = (item, schedule = false) => {
         editingId = item.id;
-        attachedAsset = item.attachment || null;
-        assetFromExisting = item.attachment?.url || null;
         $('#announcement-title').value = item.title;
         $('#announcement-content').value = item.content;
         $('#announcement-category').value = item.category;
         $('#announcement-recipient').value = item.recipientUserId ? String(item.recipientUserId) : '';
-        $('#announcement-attachment').value = '';
-        setAttachmentPreview($('#announcement-attachment-preview'), attachedAsset);
-        $('#announcement-publication-option').value = schedule || item.status === 'Scheduled' ? 'schedule' : (item.status === 'Published' ? 'publish' : 'draft');
+        $('#announcement-publication-option').value = item.notificationOnly ? 'notification_only' : (schedule || item.status === 'Scheduled' ? 'schedule' : (item.status === 'Published' ? 'publish' : 'draft'));
         $('#announcement-publication-date').value = item.publicationAt ? item.publicationAt.slice(0, 10) : '';
         $('#announcement-publication-time').value = item.publicationAt ? item.publicationAt.slice(11, 16) : '';
         $('#announcement-expiration-date').value = item.expirationDate || '';
@@ -276,31 +270,7 @@
     document.querySelectorAll('[data-close-announcement-form]').forEach((button) => button.addEventListener('click', () => formDialog.close()));
     document.querySelectorAll('[data-close-announcement-preview]').forEach((button) => button.addEventListener('click', () => previewDialog.close()));
     [formDialog, previewDialog].forEach((dialog) => dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); }));
-    formDialog.addEventListener('close', () => {
-        if (!keepAttachmentOnClose && attachedAsset?.url.startsWith('blob:') && attachedAsset.url !== assetFromExisting) URL.revokeObjectURL(attachedAsset.url);
-        keepAttachmentOnClose = false;
-        attachedAsset = null;
-        assetFromExisting = null;
-    });
     $('#announcement-publication-option').addEventListener('change', updatePublicationControls);
-    $('#announcement-attachment').addEventListener('change', (event) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        if (!allowedTypes.includes(file.type)) {
-            event.target.value = '';
-            setFormError('Choose a PNG, JPEG, WebP image, or PDF attachment.');
-            return;
-        }
-        if (file.size > maxFileSize) {
-            event.target.value = '';
-            setFormError('The attachment must be 5 MB or smaller.');
-            return;
-        }
-        clearFormError();
-        if (attachedAsset?.url.startsWith('blob:') && attachedAsset.url !== assetFromExisting) URL.revokeObjectURL(attachedAsset.url);
-        attachedAsset = { name: file.name, type: file.type, url: URL.createObjectURL(file) };
-        setAttachmentPreview($('#announcement-attachment-preview'), attachedAsset);
-    });
 
     const saveAnnouncement = async (forceDraft = false) => {
         clearFormError();
@@ -319,7 +289,6 @@
         body.append('recipient_user_id', $('#announcement-recipient').value);
         if (option === 'schedule') { body.append('publication_date', pubDate); body.append('publication_time', pubTime); }
         if (expirationDate) body.append('expiration_date', expirationDate);
-        const file = $('#announcement-attachment').files?.[0]; if (file) body.append('attachment', file);
         const wasEditing = editingId !== null;
         if (wasEditing) body.append('_method', 'PUT');
         $('#announcement-submit').disabled = true;
@@ -327,7 +296,7 @@
         try {
             const saved = await api(wasEditing ? `/admin/announcements/${editingId}` : '/admin/announcements', { method: 'POST', body });
             saveItem(saved);
-            keepAttachmentOnClose = true; formDialog.close(); applyFilters();
+            formDialog.close(); applyFilters();
             showMessage(wasEditing ? 'Announcement updated.' : 'Announcement created.');
         } catch (error) { setFormError(error.message); }
         finally { $('#announcement-submit').disabled = false; $('#announcement-save-draft').disabled = false; }

@@ -25,18 +25,25 @@
         const timestamp = new Date(normalized).getTime();
         return Number.isNaN(timestamp) ? null : timestamp;
     };
+    const manilaDate = (timestamp) => {
+        const parts = new Intl.DateTimeFormat('en', {
+            timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+        }).formatToParts(new Date(timestamp)).reduce((result, part) => {
+            result[part.type] = part.value;
+            return result;
+        }, {});
+        return `${parts.year}-${parts.month}-${parts.day}`;
+    };
 
     const applyFilters = () => {
         const query = search.value.trim().toLocaleLowerCase();
-        const from = dateFrom.value ? new Date(`${dateFrom.value}T00:00:00`).getTime() : null;
-        const to = dateTo.value ? new Date(`${dateTo.value}T23:59:59.999`).getTime() : null;
-
         filteredRows = allRows.filter((row) => {
             const searchable = row.textContent.toLocaleLowerCase().includes(query);
             const customerMatches = !customerIdFilter || row.dataset.customerId === customerIdFilter;
             const timestamp = parseDate(row.dataset.date);
-            const dateMatches = (from === null || (timestamp !== null && timestamp >= from))
-                && (to === null || (timestamp !== null && timestamp <= to));
+            const transactionDay = timestamp === null ? null : manilaDate(timestamp);
+            const dateMatches = (!dateFrom.value || (transactionDay !== null && transactionDay >= dateFrom.value))
+                && (!dateTo.value || (transactionDay !== null && transactionDay <= dateTo.value));
             return searchable && customerMatches && dateMatches;
         });
 
@@ -90,7 +97,9 @@
             deviceId: row.dataset.deviceId || 'Not provided',
             weight: `${(weightGrams / 1000).toFixed(2)} kg (${Math.round(weightGrams).toLocaleString()} g)`,
             weightRange: row.dataset.weightRange || 'Not provided',
-            rate: row.dataset.pricePerRange || 'Not provided',
+            rate: row.dataset.pricePerRange
+                ? `₱${Number(row.dataset.pricePerRange).toFixed(2)}/kg`
+                : 'Not applicable',
             totalPrice: `₱${Number(row.dataset.totalPrice || 0).toFixed(2)}`,
         };
 

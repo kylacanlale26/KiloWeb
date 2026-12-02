@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Announcement extends Model
 {
     protected $fillable = [
-        'created_by', 'recipient_user_id', 'title', 'content', 'category', 'status', 'publication_at', 'expiration_date',
+        'created_by', 'recipient_user_id', 'notification_only', 'title', 'content', 'category', 'status', 'publication_at', 'expiration_date',
         'attachment_path', 'attachment_name', 'attachment_type',
     ];
 
     protected function casts(): array
     {
-        return ['publication_at' => 'datetime', 'expiration_date' => 'date'];
+        return ['publication_at' => 'datetime', 'expiration_date' => 'date', 'notification_only' => 'boolean'];
     }
 
     public function creator(): BelongsTo

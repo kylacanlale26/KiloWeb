@@ -23,6 +23,7 @@ Route::get('/', function () {
 
     $announcements = \App\Models\Announcement::query()
         ->whereNull('recipient_user_id')
+        ->where('notification_only', false)
         ->where('status', 'Published')
         ->where(fn ($query) => $query->whereNull('publication_at')->orWhere('publication_at', '<=', now()))
         ->where(fn ($query) => $query->whereNull('expiration_date')->orWhereDate('expiration_date', '>=', today()))
@@ -94,8 +95,25 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ]);
     })->name('customer.weight-records');
 
+    Route::get('/customer/weight-records/{weighing}/receipt', function (Weighing $weighing) {
+        abort_unless($weighing->user_id === auth()->id(), 404);
+
+        $matchingRange = WeightPriceRange::query()
+            ->where('min_weight_kg', '<=', $weighing->weight_kg)
+            ->where('max_weight_kg', '>=', $weighing->weight_kg)
+            ->orderByDesc('is_active')
+            ->orderBy('min_weight_kg')
+            ->first();
+
+        return view('customer.weight_receipt', [
+            'weighing' => $weighing,
+            'pricePerKg' => $matchingRange?->price_per_kg,
+        ]);
+    })->name('customer.weight-records.receipt');
+
     Route::get('/customer/announcement', function () {
         $announcements = \App\Models\Announcement::query()
+            ->where('notification_only', false)
             ->where(function ($query) {
                 $query->where('status', 'Published')->orWhere(function ($scheduled) {
                     $scheduled->where('status', 'Scheduled')->whereNotNull('publication_at')->where('publication_at', '<=', now());
@@ -145,46 +163,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('admin.announcements.update');
     Route::patch('/admin/announcements/{announcement}/status', [AnnouncementController::class, 'updateStatus'])->name('admin.announcements.status');
     Route::delete('/admin/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('admin.announcements.destroy');
-
-    Route::get('/admin/reports', function () {
-        $transactions = Weighing::query()->with(['user', 'weightReading'])->latest('weighed_at')->get()
-            ->map(fn (Weighing $item) => [
-                'id' => 'TRX-'.str_pad((string) $item->id, 6, '0', STR_PAD_LEFT),
-                'transaction_id' => 'TRX-'.str_pad((string) $item->id, 6, '0', STR_PAD_LEFT),
-                'customer_id' => $item->user_id,
-                'customer_name' => $item->user?->name ?? '—',
-                'weight_kg' => (float) $item->weight_kg,
-                'weight_range' => $item->range_label ?? '',
-                'price' => (float) $item->price,
-                'date_time' => $item->weighed_at,
-                'device_id' => $item->weightReading?->device_id ?? '',
-                'status' => 'Completed',
-            ]);
-        $weighingRecords = Weighing::query()->with(['user', 'weightReading'])->latest('weighed_at')->get()
-            ->map(fn (Weighing $item) => [
-                'id' => $item->id,
-                'transaction_id' => 'TRX-'.str_pad((string) $item->id, 6, '0', STR_PAD_LEFT),
-                'customer_name' => $item->user?->name ?? '—',
-                'weight_kg' => (float) $item->weight_kg,
-                'weight_range' => $item->range_label ?? '',
-                'price' => (float) $item->price,
-                'device_id' => $item->weightReading?->device_id ?? '',
-                'date_time' => $item->weighed_at,
-            ]);
-        $customers = \App\Models\User::query()->where('role', 'customer')->orderByDesc('created_at')->get()
-            ->map(fn ($customer) => [
-                'id' => $customer->id,
-                'name' => $customer->name,
-                'status' => $customer->account_status ?? 'Active',
-                'created_at' => $customer->created_at,
-                'count' => $customer->weighings()->count(),
-                'grams' => (float) $customer->weighings()->sum('weight_kg') * 1000,
-                'amount' => (float) $customer->weighings()->sum('price'),
-                'recent' => $customer->weighings()->latest('weighed_at')->value('weighed_at'),
-            ]);
-
-        return view('admin.reports', compact('transactions', 'weighingRecords', 'customers'));
-    })->name('admin.reports');
 
     Route::get('/admin/accounts', [AdminAccountController::class, 'index'])->name('admin.accounts.index');
     Route::put('/admin/accounts/{user}', [AdminAccountController::class, 'update'])->name('admin.accounts.update');

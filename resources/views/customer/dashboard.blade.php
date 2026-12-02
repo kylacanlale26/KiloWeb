@@ -57,7 +57,7 @@
             <p class="latest-weight-value" @unless (isset($latestWeightKg)) hidden @endunless>
                 <output data-weight-value>{{ number_format((float) ($latestWeightKg ?? 0), 2) }}</output> <span data-weight-unit-label>kg</span>
                 · ₱<output data-latest-saved-price>{{ number_format((float) ($latestWeightPrice ?? 0), 2) }}</output>
-                · <time data-latest-saved-date>{{ $latestWeightAt?->format('M j, Y, g:i A') ?? '' }}</time>
+                · <time data-latest-saved-date>{{ $latestWeightAt?->setTimezone('Asia/Manila')->format('M j, Y, g:i A') ?? '' }}</time>
             </p>
             <p class="latest-weight-placeholder" @if (isset($latestWeightKg)) hidden @endif>No latest weight yet.</p>
         </section>

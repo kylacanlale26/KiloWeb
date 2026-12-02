@@ -85,6 +85,9 @@
                                     $transactionWeightGrams = (float) $transactionWeightGrams;
                                     $transactionPrice = (float) data_get($transaction, 'total_price', data_get($transaction, 'price', 0));
                                     $transactionDate = data_get($transaction, 'created_at') ?? data_get($transaction, 'date_time');
+                                    if ($transactionDate instanceof \DateTimeInterface) {
+                                        $transactionDate = \Carbon\CarbonImmutable::instance($transactionDate)->setTimezone('Asia/Manila');
+                                    }
                                     $transactionDateValue = $transactionDate instanceof \DateTimeInterface ? $transactionDate->format(DATE_ATOM) : (string) $transactionDate;
                                     $transactionStatus = strtolower((string) data_get($transaction, 'status', ''));
                                     $transactionStatusClass = in_array($transactionStatus, ['completed', 'cancelled'], true) ? $transactionStatus : 'other';

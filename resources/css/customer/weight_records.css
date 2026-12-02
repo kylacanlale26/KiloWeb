@@ -199,6 +199,27 @@
     border-top: 1px solid #d9d9d9;
 }
 
+.weight-record-receipt-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid #0f7c8a;
+    border-radius: 7px;
+    color: #0f7c8a;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.weight-record-receipt-link:hover,
+.weight-record-receipt-link:focus-visible {
+    background: #0f7c8a;
+    color: #fff;
+}
+
 .weight-records-table .records-empty-row td {
     padding: 30px 12px;
     color: #5a6d76;

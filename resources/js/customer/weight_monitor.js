@@ -39,7 +39,7 @@
             const statusText = status?.querySelector('[data-status-text]');
             if (statusText) statusText.textContent = isOnline ? 'Connected' : 'Waiting for scale';
             const date = scope?.querySelector('[data-current-weight-date]');
-            if (date) date.textContent = reading.measured_at ? new Date(reading.measured_at).toLocaleString() : 'No reading yet';
+            if (date) date.textContent = reading.measured_at ? new Date(reading.measured_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'No reading yet';
 
             scope?.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = reading.weight_record_count; });
 
@@ -58,7 +58,7 @@
                     const savedPrice = savedPanel.querySelector('[data-latest-saved-price]');
                     const savedDate = savedPanel.querySelector('[data-latest-saved-date]');
                     if (savedPrice) savedPrice.textContent = formatter.format(Number(saved.price));
-                    if (savedDate) savedDate.textContent = new Date(saved.weighed_at).toLocaleString();
+                    if (savedDate) savedDate.textContent = new Date(saved.weighed_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' });
                 }
             }
 

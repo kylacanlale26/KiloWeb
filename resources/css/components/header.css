@@ -100,11 +100,17 @@
     background: #eef4f5;
 }
 
-.customer-header__notifications > summary img {
+.customer-header__notification-icon {
     display: block;
     width: 23px;
     height: 23px;
-    object-fit: contain;
+    background-color: #111;
+    -webkit-mask: var(--notification-icon) center / contain no-repeat;
+    mask: var(--notification-icon) center / contain no-repeat;
+}
+
+.customer-header__notification-icon.is-active {
+    background-color: #0f7c8a;
 }
 
 .customer-header__notification-count {
@@ -185,6 +191,8 @@
     color: #45565d;
     font-size: 12px;
     line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .customer-notification-popover li time {
@@ -202,7 +210,7 @@
 
 .customer-notification-mark-read {
     width: calc(100% - 24px);
-    margin: 0 12px 12px;
+    margin: 12px 12px 12px;
     padding: 8px 10px;
     border: 1px solid #0f7c8a;
     border-radius: 7px;

@@ -31,6 +31,16 @@
         const date = new Date(normalized).getTime();
         return Number.isNaN(date) ? null : date;
     };
+    const manilaDateParts = (date) => {
+        const parts = new Intl.DateTimeFormat('en', {
+            timeZone: 'Asia/Manila', year: 'numeric', month: 'numeric', day: 'numeric',
+            hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+        }).formatToParts(date).reduce((result, part) => {
+            result[part.type] = Number(part.value);
+            return result;
+        }, {});
+        return parts;
+    };
 
     const applyFilters = () => {
         const query = search.value.trim().toLocaleLowerCase();
@@ -48,10 +58,10 @@
             const weight = Number(row.dataset.weight);
             const price = Number(row.dataset.price);
             const date = asDate(row.dataset.date);
-            const recordDate = date === null ? null : new Date(date);
-            const recordMinutes = recordDate === null ? null : (recordDate.getHours() * 60) + recordDate.getMinutes();
-            const dateMatches = (month === null || (recordDate !== null && recordDate.getMonth() + 1 === month))
-                && (year === null || (recordDate !== null && recordDate.getFullYear() === year))
+            const recordDate = date === null ? null : manilaDateParts(new Date(date));
+            const recordMinutes = recordDate === null ? null : (recordDate.hour * 60) + recordDate.minute;
+            const dateMatches = (month === null || (recordDate !== null && recordDate.month === month))
+                && (year === null || (recordDate !== null && recordDate.year === year))
                 && (time === null || recordMinutes === time);
             const weightMatches = (weightMin === null || weight >= weightMin)
                 && (weightMax === null || weight <= weightMax);

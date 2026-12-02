@@ -21,7 +21,6 @@ class AnnouncementController extends Controller
     {
         $data = $this->validated($request);
         $item = Announcement::create($this->announcementData($data, $request->user()->id));
-        $this->storeAttachment($request, $item);
 
         return response()->json($this->format($item->refresh()->load('recipient:id,name,email')), 201);
     }
@@ -30,7 +29,6 @@ class AnnouncementController extends Controller
     {
         $data = $this->validated($request);
         $announcement->fill($this->announcementData($data, $announcement->created_by))->save();
-        $this->storeAttachment($request, $announcement);
 
         return response()->json($this->format($announcement->refresh()->load('recipient:id,name,email')));
     }
@@ -73,19 +71,18 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:160'],
             'content' => ['required', 'string', 'max:5000'],
             'category' => ['required', Rule::in(['General', 'System Updates', 'Promotions', 'Maintenance', 'Important Notice'])],
-            'publication_option' => ['required', Rule::in(['draft', 'publish', 'schedule'])],
+            'publication_option' => ['required', Rule::in(['draft', 'publish', 'schedule', 'notification_only'])],
             'publication_date' => ['nullable', 'required_if:publication_option,schedule', 'date'],
             'publication_time' => ['nullable', 'required_if:publication_option,schedule', 'date_format:H:i'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:publication_date'],
             'recipient_user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'customer'))],
-            'attachment' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,pdf', 'max:5120'],
         ]);
     }
 
     private function announcementData(array $data, ?int $creatorId): array
     {
         $publicationAt = match ($data['publication_option']) {
-            'publish' => now(),
+            'publish', 'notification_only' => now(),
             'schedule' => Carbon::parse($data['publication_date'].' '.$data['publication_time']),
             default => null,
         };
@@ -99,25 +96,14 @@ class AnnouncementController extends Controller
         return [
             'created_by' => $creatorId,
             'recipient_user_id' => $data['recipient_user_id'] ?? null,
+            'notification_only' => $data['publication_option'] === 'notification_only',
             'title' => $data['title'],
             'content' => $data['content'],
             'category' => $data['category'],
-            'status' => match ($data['publication_option']) { 'publish' => 'Published', 'schedule' => 'Scheduled', default => 'Draft' },
+            'status' => match ($data['publication_option']) { 'publish', 'notification_only' => 'Published', 'schedule' => 'Scheduled', default => 'Draft' },
             'publication_at' => $publicationAt,
             'expiration_date' => $data['expiration_date'] ?? null,
         ];
-    }
-
-    private function storeAttachment(Request $request, Announcement $announcement): void
-    {
-        if (! $request->hasFile('attachment')) return;
-        if ($announcement->attachment_path) Storage::disk('local')->delete($announcement->attachment_path);
-        $file = $request->file('attachment');
-        $announcement->forceFill([
-            'attachment_path' => $file->store("announcements/{$announcement->id}", 'local'),
-            'attachment_name' => $file->getClientOriginalName(),
-            'attachment_type' => $file->getMimeType(),
-        ])->save();
     }
 
     private function format(Announcement $announcement): array
@@ -130,6 +116,7 @@ class AnnouncementController extends Controller
             'recipientUserId' => $announcement->recipient_user_id,
             'recipientName' => $announcement->recipient?->name,
             'recipientEmail' => $announcement->recipient?->email,
+            'notificationOnly' => (bool) $announcement->notification_only,
             'createdAt' => $announcement->created_at?->toIso8601String(),
             'publicationAt' => $announcement->publication_at?->toIso8601String(),
             'expirationDate' => $announcement->expiration_date?->toDateString(),
