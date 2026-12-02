@@ -36,6 +36,6 @@ input[type='search']:focus-visible {
 
 input:is([type='text'], [type='email'], [type='password'], [type='tel'], [type='number'], [type='date'], [type='search'], [type='url'], [type='time'], [type='datetime-local'], [type='month'], [type='week']):focus,
 textarea:focus {
-    border: 2px solid #0F7C8A;
+    border: 1px solid #0F7C8A;
     outline: none;
 }

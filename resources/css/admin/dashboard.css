@@ -14,9 +14,12 @@
 }
 
 .admin-view-all-transactions {
+    border: 1px solid transparent;
+    border-radius: 3px;
     color: #0f7c8a;
     font-size: 13px;
     font-weight: 700;
+    padding: 2px 4px;
     text-decoration: none;
     white-space: nowrap;
 }
@@ -26,9 +29,8 @@
 }
 
 .admin-view-all-transactions:focus-visible {
-    border-radius: 3px;
-    outline: 2px solid #0f7c8a;
-    outline-offset: 3px;
+    border-color: #0f7c8a;
+    outline: none;
 }
 
 .admin-dashboard-heading {

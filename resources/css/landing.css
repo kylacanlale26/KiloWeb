@@ -126,7 +126,7 @@ body {
 
 .auth-form input:focus,
 .auth-form textarea:focus {
-    border: 2px solid #0F7C8A;
+    border: 1px solid #0F7C8A;
     outline: none;
 }
 

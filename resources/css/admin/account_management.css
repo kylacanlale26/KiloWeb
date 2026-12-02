@@ -44,7 +44,7 @@
 .account-secondary-button:focus-visible,
 .account-clear-filters:focus-visible,
 .account-row-action:focus-visible,
-.account-page-button:focus-visible { outline: 2px solid #0f7c8a; outline-offset: 2px; }
+.account-page-button:focus-visible { border-color: #0f7c8a; outline: none; }
 
 .account-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
 .account-summary-card { display: grid; min-height: 100px; align-content: space-between; gap: 12px; padding: 16px 18px; border: 1px solid #c8d1d9; border-radius: 10px; background: #c8d1d9; }
@@ -66,7 +66,7 @@
 .account-filters input:focus,
 .account-filters select:focus,
 .account-dialog input:focus,
-.account-dialog select:focus { border-color: #0f7c8a; outline: 1px solid #0f7c8a; outline-offset: 1px; }
+.account-dialog select:focus { border: 1px solid #0f7c8a; outline: none; }
 #account-search { width: min(230px, 100%); }
 .account-filters input[type="date"] { width: 140px; }
 .account-filters select { max-width: 190px; }

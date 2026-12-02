@@ -44,7 +44,7 @@
 .pricing-filter-button:focus-visible,
 .pricing-cancel-button:focus-visible,
 .pricing-edit-button:focus-visible,
-.pricing-delete-button:focus-visible { outline: 2px solid #0f7c8a; outline-offset: 2px; }
+.pricing-delete-button:focus-visible { border-color: #0f7c8a; outline: none; }
 
 .pricing-summary-grid {
     display: grid;
@@ -105,7 +105,7 @@
 .pricing-filters input:focus,
 .pricing-filters select:focus,
 .pricing-modal input:focus,
-.pricing-modal select:focus { border-color: #0f7c8a; outline: 1px solid #0f7c8a; outline-offset: 1px; }
+.pricing-modal select:focus { border: 1px solid #0f7c8a; outline: none; }
 .pricing-filter-button { min-height: 36px; padding: 8px 12px; }
 .pricing-clear-filters { padding: 8px 4px; color: #0f7c8a; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .pricing-clear-filters:hover { text-decoration: underline; }

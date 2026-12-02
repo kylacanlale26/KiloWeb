@@ -47,9 +47,8 @@
 
 .records-search:focus,
 .records-search:focus-visible {
-    border-color: #0f7c8a;
-    outline: 1px solid #0f7c8a;
-    outline-offset: 1px;
+    border: 1px solid #0f7c8a;
+    outline: none;
 }
 
 .records-filter-toggle {
