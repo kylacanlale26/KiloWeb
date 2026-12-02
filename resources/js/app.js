@@ -1,6 +1,7 @@
 import './bootstrap';
 import './landing.js';
 import './customer/weight_records.js';
+import './customer/weight_monitor.js';
 import './customer/customer_weight_units.js';
 import './admin/admin_layout.js';
 import './admin/sales_analytics.js';

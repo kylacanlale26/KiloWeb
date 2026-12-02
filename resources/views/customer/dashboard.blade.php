@@ -67,5 +67,4 @@
 
 @push('scripts')
     @vite('resources/js/app.js')
-    @vite('resources/js/customer/weight_monitor.js')
 @endpush
