@@ -16,7 +16,7 @@
     <main class="dashboard-content" data-weight-unit-scope>
         <h1 class="dashboard-title">Dashboard</h1>
 
-        <section class="current-weight-panel" aria-labelledby="current-weight-heading" data-weight-display data-weight-updates-range data-weight-grams="{{ $currentWeightKg * 1000 }}" data-latest-weight-url="{{ route('customer.weight-monitoring.latest') }}">
+        <section class="current-weight-panel" aria-labelledby="current-weight-heading" data-weight-display data-weight-grams="{{ $currentWeightKg * 1000 }}">
             <h2 id="current-weight-heading">Current weight</h2>
             <p class="current-weight-value"><output data-weight-value>{{ number_format($currentWeightKg, 2) }}</output> <span data-weight-unit-label>kg</span></p>
             <div class="weight-unit-switch" data-weight-unit-selector role="group" aria-label="Current weight display unit">

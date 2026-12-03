@@ -43,7 +43,8 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/customer/notifications/read', [CustomerNotificationController::class, 'markAllRead'])->name('customer.notifications.read');
     Route::get('/customer/dashboard', function () {
         $latest = \App\Models\WeightReading::query()->latest('measured_at')->first();
-        $weightKg = (float) ($latest?->weight_kg ?? 0);
+        $latestWeighing = Weighing::query()->where('user_id', auth()->id())->latest('weighed_at')->first();
+        $weightKg = (float) ($latestWeighing?->net_weight_kg ?? $latestWeighing?->weight_kg ?? 0);
         $range = WeightPriceRange::query()->where('is_active', true)
             ->where('min_weight_kg', '<=', $weightKg)
             ->where('max_weight_kg', '>=', $weightKg)->orderBy('min_weight_kg')->first();
