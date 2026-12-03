@@ -19,11 +19,11 @@
 
             display.dataset.weightGrams = String(weightKg * 1000);
             display.dataset.measuredAt = reading.measured_at || '';
-            const unit = display.querySelector('[data-weight-unit][aria-pressed="true"]')?.dataset.weightUnit ?? 'kg';
+            const scope = display.closest('[data-weight-unit-scope]');
+            const unit = scope?.querySelector('[data-weight-unit][aria-pressed="true"]')?.dataset.weightUnit ?? 'kg';
             const output = display.querySelector('[data-weight-value]');
             if (output) output.textContent = formatter.format((weightKg * 1000) / divisors[unit]);
 
-            const scope = display.closest('[data-weight-unit-scope]');
             currentPriceRanges = Array.isArray(reading.price_ranges) ? reading.price_ranges : [];
             const effectiveWeightKg = capturedNetKg ?? weightKg;
             const matchingRange = currentPriceRanges.find((item) => effectiveWeightKg >= Number(item.min_kg) && effectiveWeightKg <= Number(item.max_kg));
@@ -47,6 +47,7 @@
             const isOnline = reading.measured_at && Date.now() - Date.parse(reading.measured_at) < 10_000;
             const statusText = status?.querySelector('[data-status-text]');
             if (statusText) statusText.textContent = isOnline ? 'Connected' : 'Waiting for scale';
+            status?.classList.toggle('is-online', Boolean(isOnline));
             const date = scope?.querySelector('[data-current-weight-date]');
             if (date) date.textContent = reading.measured_at ? new Date(reading.measured_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'No reading yet';
 
@@ -80,6 +81,7 @@
             const status = scope?.querySelector('[data-current-scale-status]');
             const statusText = status?.querySelector('[data-status-text]');
             if (statusText) statusText.textContent = 'Offline';
+            status?.classList.remove('is-online');
             console.error('Could not refresh scale reading:', error);
         }
     };
@@ -98,12 +100,19 @@
         const grossSummary = document.querySelector('[data-gross-summary]');
         const tareSummary = document.querySelector('[data-tare-summary]');
         const netSummary = document.querySelector('[data-net-summary]');
-        if (grossSummary) grossSummary.textContent = grossKg === null ? '—' : grossKg.toFixed(3);
-        if (tareSummary) tareSummary.textContent = tareKg === null ? '—' : tareKg.toFixed(3);
-        if (netSummary) netSummary.textContent = grossKg === null || tareKg === null ? '—' : Math.max(0, grossKg - tareKg).toFixed(3);
+        const unit = document.querySelector('[data-weight-unit][aria-pressed="true"]')?.dataset.weightUnit ?? 'kg';
+        const updateCapturedDisplay = (output, weightKg) => {
+            const card = output?.closest('[data-weight-display]');
+            if (!card || !output) return;
+            card.dataset.weightCaptured = String(weightKg !== null);
+            card.dataset.weightGrams = weightKg === null ? '0' : String(weightKg * 1000);
+            output.textContent = weightKg === null ? '—' : formatter.format((weightKg * 1000) / divisors[unit]);
+        };
+        updateCapturedDisplay(grossSummary, grossKg);
+        updateCapturedDisplay(tareSummary, tareKg);
+        updateCapturedDisplay(netSummary, grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg));
         capturedNetKg = grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg);
-        const tareValue = document.querySelector('[data-tare-value]');
-        if (tareValue && tareKg !== null) tareValue.textContent = tareKg.toFixed(2);
+        updateCapturedDisplay(document.querySelector('[data-tare-value]'), tareKg);
         if (saveButton) saveButton.disabled = grossKg === null || tareKg === null || tareKg > grossKg;
     };
     const showSavedNotification = (message) => {

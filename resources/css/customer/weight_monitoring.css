@@ -32,6 +32,11 @@
     margin-top: 30px;
 }
 
+.monitor-weight-unit-switch {
+    justify-content: center;
+    margin-top: 24px;
+}
+
 .monitor-current-weight h2 {
     margin: 0 0 12px;
     font-size: clamp(20px, 2vw, 27px);
@@ -91,6 +96,10 @@
     flex: 0 0 14px;
     border-radius: 50%;
     background: #66727a;
+}
+
+.monitor-scale-status.is-online .monitor-status-indicator {
+    background: #16834f;
 }
 
 .save-weighing-button {

@@ -91,6 +91,10 @@
     background: #66727a;
 }
 
+.scale-status-value.is-online .scale-status-indicator {
+    background: #16834f;
+}
+
 .latest-weight-panel {
     width: min(100%, 760px);
     min-height: 100px;

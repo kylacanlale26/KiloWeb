@@ -28,20 +28,19 @@
     };
 
     document.querySelectorAll('[data-weight-unit-selector]').forEach((selector) => {
-        const card = selector.closest('[data-weight-display]');
+        const scope = selector.closest('[data-weight-unit-scope]');
         const buttons = selector.querySelectorAll('[data-weight-unit]');
-        if (!card) return;
+        if (!scope) return;
 
         buttons.forEach((button) => {
             button.addEventListener('click', () => {
                 const unit = button.dataset.weightUnit;
-                updateDisplay(card, unit);
+                scope.querySelectorAll('[data-weight-display]').forEach((card) => {
+                    if (card.dataset.weightCaptured !== 'false') updateDisplay(card, unit);
+                    card.querySelectorAll('[data-weight-unit-label]').forEach((label) => { label.textContent = labels[unit]; });
+                });
                 buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-
-                if (card.hasAttribute('data-weight-updates-range')) {
-                    const scope = card.closest('[data-weight-unit-scope]');
-                    scope?.querySelectorAll('[data-weight-range-display]').forEach((range) => updateDisplay(range, unit));
-                }
+                scope.querySelectorAll('[data-weight-range-display]').forEach((range) => updateDisplay(range, unit));
             });
         });
     });
