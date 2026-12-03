@@ -18,7 +18,7 @@
 
             <div class="auth-panels" id="auth-panels">
                 <section class="auth-panel {{ $showSignup ? '' : 'is-active' }}" id="sign-in" aria-labelledby="auth-heading" @if ($showSignup) hidden @endif>
-                    <form class="auth-form" method="POST" action="{{ route('login', [], false) }}">
+                    <form class="auth-form" method="POST" action="{{ route('login.submit', [], false) }}">
                         @csrf
                         <label class="visually-hidden" for="login-identity">Username or email</label>
                         <input id="login-identity" name="identity" type="text" placeholder="username or email" autocomplete="username">

@@ -34,7 +34,8 @@ Route::get('/', function () {
 });
 
 Route::post('/register', [AuthController::class, 'register'])->name('register');
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::get('/login', fn () => redirect('/'))->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/announcements/{announcement}/attachment', [AnnouncementController::class, 'attachment'])
     ->middleware('auth')->name('announcements.attachment');
