@@ -6,11 +6,6 @@
     const labels = { kg: 'kg', g: 'g', lb: 'lb', t: 't' };
     let currentPriceRanges = [];
     let capturedNetKg = null;
-    let grossCapturedAt = null;
-    let tareCapturedAt = null;
-    const formatReadingDate = (value) => value
-        ? new Date(value).toLocaleString('en-PH', { timeZone: 'Asia/Manila' })
-        : 'No reading yet';
 
     const refresh = async (display) => {
         try {
@@ -36,12 +31,6 @@
                 tareDisplay.dataset.weightCaptured = 'true';
                 tareOutput.textContent = formatter.format((weightKg * 1000) / divisors[unit]);
             }
-            const formattedDate = formatReadingDate(reading.measured_at);
-            const grossDate = document.querySelector('[data-gross-reading-date]');
-            if (grossDate && grossCapturedAt === null) grossDate.textContent = formattedDate;
-            const tareDate = document.querySelector('[data-tare-reading-date]');
-            if (tareDate && tareCapturedAt === null) tareDate.textContent = formattedDate;
-
             currentPriceRanges = Array.isArray(reading.price_ranges) ? reading.price_ranges : [];
             const effectiveWeightKg = capturedNetKg ?? weightKg;
             const matchingRange = currentPriceRanges.find((item) => effectiveWeightKg >= Number(item.min_kg) && effectiveWeightKg <= Number(item.max_kg));
@@ -67,7 +56,7 @@
             if (statusText) statusText.textContent = isOnline ? 'Connected' : 'Waiting for scale';
             status?.classList.toggle('is-online', Boolean(isOnline));
             const date = scope?.querySelector('[data-current-weight-date]');
-            if (date) date.textContent = formattedDate;
+            if (date) date.textContent = reading.measured_at ? new Date(reading.measured_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'No reading yet';
 
             scope?.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = reading.weight_record_count; });
 
@@ -131,10 +120,6 @@
         updateCapturedDisplay(netSummary, grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg));
         capturedNetKg = grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg);
         if (tareKg !== null) updateCapturedDisplay(document.querySelector('[data-tare-value]'), tareKg);
-        const grossDate = document.querySelector('[data-gross-reading-date]');
-        const tareDate = document.querySelector('[data-tare-reading-date]');
-        if (grossDate && grossCapturedAt) grossDate.textContent = formatReadingDate(grossCapturedAt);
-        if (tareDate && tareCapturedAt) tareDate.textContent = formatReadingDate(tareCapturedAt);
         if (saveButton) saveButton.disabled = grossKg === null || tareKg === null || tareKg > grossKg;
     };
     const showSavedNotification = (message) => {
@@ -179,13 +164,11 @@
     grossButton?.addEventListener('click', () => {
         const reading = currentReading();
         grossKg = reading?.weightKg ?? null;
-        grossCapturedAt = reading?.measuredAt ?? null;
         renderCapturedWeights();
     });
     tareButton?.addEventListener('click', () => {
         const reading = currentReading();
         tareKg = reading?.weightKg ?? null;
-        tareCapturedAt = reading?.measuredAt ?? null;
         renderCapturedWeights();
     });
 
@@ -205,7 +188,7 @@
                 document.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = String(Number(count.textContent || 0) + 1); });
                 if (feedback) { feedback.textContent = 'Weighing saved to Weight Records.'; feedback.hidden = false; }
                 showSavedNotification(`Your weighing was saved successfully. Net weight: ${Number(result.net_weight_kg).toFixed(3)} kg.`);
-                grossKg = null; tareKg = null; capturedNetKg = null; grossCapturedAt = null; tareCapturedAt = null; renderCapturedWeights();
+                grossKg = null; tareKg = null; capturedNetKg = null; renderCapturedWeights();
             } catch (error) {
                 if (feedback) { feedback.textContent = error.message; feedback.hidden = false; }
             } finally {

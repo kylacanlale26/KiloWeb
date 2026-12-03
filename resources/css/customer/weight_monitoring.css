@@ -49,13 +49,6 @@
     line-height: 1;
 }
 
-.monitor-current-weight p.monitor-reading-date {
-    margin-top: 8px;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.4;
-}
-
 .monitor-current-weight p span {
     font-size: .55em;
 }
