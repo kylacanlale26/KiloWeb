@@ -72,14 +72,14 @@
                     <thead>
                         <tr>
                             <th scope="col">Weight range</th>
-                            <th scope="col">Price</th>
+                            <th scope="col">Price per Unit (₱ / kg)</th>
                         </tr>
                     </thead>
                 <tbody data-price-ranges-table>
                         @forelse ($priceRanges as $range)
                             <tr>
                                 <td>{{ $range->label() }}</td>
-                                <td>₱{{ number_format((float) $range->price, 2) }}</td>
+                                <td>₱{{ number_format((float) ($range->price_per_kg ?? $range->price), 4) }} / kg</td>
                             </tr>
                         @empty
                             <tr class="weight-price-ranges-empty"><td colspan="2">No active weight-price ranges.</td></tr>

@@ -21,8 +21,8 @@
 
             <section class="pricing-summary-grid" aria-label="Weight pricing summary">
                 <article class="pricing-summary-card"><span>Total Weight Ranges</span><strong data-summary="count">0</strong></article>
-                <article class="pricing-summary-card"><span>Lowest Price</span><strong data-summary="lowest">₱0.00</strong></article>
-                <article class="pricing-summary-card"><span>Highest Price</span><strong data-summary="highest">₱0.00</strong></article>
+                <article class="pricing-summary-card"><span>Lowest Price per Unit (₱ / kg)</span><strong data-summary="lowest">₱0.0000</strong></article>
+                <article class="pricing-summary-card"><span>Highest Price per Unit (₱ / kg)</span><strong data-summary="highest">₱0.0000</strong></article>
                 <article class="pricing-summary-card"><span>Pricing Status</span><strong class="pricing-summary-status" data-summary="status">Inactive</strong></article>
             </section>
 
@@ -69,7 +69,7 @@
                                 <th scope="col">Range ID</th>
                                 <th scope="col">Minimum Weight</th>
                                 <th scope="col">Maximum Weight</th>
-                                <th scope="col">Price</th>
+                                <th scope="col">Price per Unit (₱ / kg)</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Date Updated</th>
                                 <th scope="col">Actions</th>
@@ -99,8 +99,8 @@
                     <input id="range-min" name="min_weight_kg" type="number" min="0" step="0.001" required>
                     <label for="range-max">Maximum Weight (kg)</label>
                     <input id="range-max" name="max_weight_kg" type="number" min="0.001" step="0.001" required>
-                    <label for="range-price">Price (₱)</label>
-                    <input id="range-price" name="price" type="number" min="0.01" step="0.01" required>
+                    <label for="range-price">Price per Unit (₱ / kg)</label>
+                    <input id="range-price" name="price_per_kg" type="number" min="0.0001" step="0.0001" required>
                     <label for="range-status">Status</label>
                     <select id="range-status" name="is_active" required>
                         <option value="1">Active</option>

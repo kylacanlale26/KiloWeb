@@ -37,12 +37,14 @@ class WeightPriceRangeController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'min_weight_kg' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:100000'],
             'max_weight_kg' => ['required', 'numeric', 'decimal:0,3', 'gt:min_weight_kg', 'max:100000'],
-            'price' => ['required', 'numeric', 'gt:0', 'max:100000000'],
+            'price_per_kg' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:999999.9999'],
             'is_active' => ['required', 'boolean'],
         ]);
+        $data['price'] = $data['price_per_kg'];
+        return $data;
     }
 
     private function ensureNoOverlap(array $data, ?int $exceptId = null): void
@@ -62,7 +64,7 @@ class WeightPriceRangeController extends Controller
             'id' => $range->id,
             'min_kg' => (float) $range->min_weight_kg,
             'max_kg' => (float) $range->max_weight_kg,
-            'price' => (float) $range->price,
+            'pricePerKg' => (float) ($range->price_per_kg ?? $range->price),
             'active' => (bool) $range->is_active,
             'updatedAt' => $range->updated_at?->format('M j, Y, g:i A') ?? '',
         ];

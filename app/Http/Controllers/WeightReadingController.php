@@ -62,7 +62,7 @@ class WeightReadingController extends Controller
             'price_ranges' => WeightPriceRange::query()->where('is_active', true)->orderBy('min_weight_kg')->get()->map(fn ($item) => [
                 'min_kg' => (float) $item->min_weight_kg,
                 'max_kg' => (float) $item->max_weight_kg,
-                'price' => (float) $item->price,
+                'price_per_kg' => (float) ($item->price_per_kg ?? $item->price),
             ])->values(),
         ]);
     }

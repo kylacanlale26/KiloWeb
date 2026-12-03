@@ -36,10 +36,10 @@
     };
     const updateSummary = () => {
         const active = ranges.filter((item) => item.active);
-        const prices = ranges.map((item) => item.price);
+        const prices = ranges.map((item) => item.pricePerKg);
         $('[data-summary="count"]').textContent = ranges.length.toLocaleString();
-        $('[data-summary="lowest"]').textContent = prices.length ? money(Math.min(...prices)) : '₱0.00';
-        $('[data-summary="highest"]').textContent = prices.length ? money(Math.max(...prices)) : '₱0.00';
+        $('[data-summary="lowest"]').textContent = prices.length ? money(Math.min(...prices), 4) : '₱0.0000';
+        $('[data-summary="highest"]').textContent = prices.length ? money(Math.max(...prices), 4) : '₱0.0000';
         $('[data-summary="status"]').textContent = active.length ? 'Active' : 'Inactive';
     };
 
@@ -55,8 +55,8 @@
         filtered.sort((a, b) => ({
             'weight-asc': a.min_kg - b.min_kg,
             'weight-desc': b.min_kg - a.min_kg,
-            'price-asc': a.price - b.price,
-            'price-desc': b.price - a.price,
+            'price-asc': a.pricePerKg - b.pricePerKg,
+            'price-desc': b.pricePerKg - a.pricePerKg,
         })[sort]);
         page = 1;
         render();
@@ -75,7 +75,7 @@
                 { text: `WR-${String(item.id).padStart(3, '0')}`, className: 'pricing-range-code' },
                 { text: `${formatKg(item.min_kg)} kg` },
                 { text: `${formatKg(item.max_kg)} kg` },
-                { text: money(item.price), className: 'pricing-price' },
+                { text: `${money(item.pricePerKg, 4)} / kg`, className: 'pricing-price' },
                 { text: item.active ? 'Active' : 'Inactive', className: `pricing-status-pill ${item.active ? 'is-active' : 'is-inactive'}` },
                 { text: item.updatedAt },
             ];
@@ -155,7 +155,7 @@
         editingId = id;
         minInput.value = Number(item.min_kg).toFixed(3);
         maxInput.value = Number(item.max_kg).toFixed(3);
-        priceInput.value = item.price;
+        priceInput.value = item.pricePerKg;
         statusInput.value = item.active ? '1' : '0';
         clearError();
         $('#weight-range-modal-title').textContent = 'Edit Weight Range';
@@ -185,14 +185,14 @@
         clearError();
         const minKg = Number(minInput.value);
         const maxKg = Number(maxInput.value);
-        const price = Number(priceInput.value);
+        const pricePerKg = Number(priceInput.value);
         const active = statusInput.value === '1';
         if (!Number.isFinite(minKg) || !Number.isFinite(maxKg) || minKg < 0 || maxKg <= minKg) {
             showError('Enter valid kilogram values and make sure the maximum weight is greater than the minimum weight.');
             return;
         }
-        if (!Number.isFinite(price) || price <= 0) {
-            showError('Price must be a positive amount.');
+        if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
+            showError('Price per kilogram must be a positive amount.');
             return;
         }
         const overlap = active && ranges.some((item) => item.active && item.id !== editingId && minKg <= item.max_kg && maxKg >= item.min_kg);
@@ -200,7 +200,7 @@
             showError('This range overlaps an existing active range. Adjust the bounds or set this range to inactive.');
             return;
         }
-        const payload = { min_weight_kg: minKg, max_weight_kg: maxKg, price, is_active: active };
+        const payload = { min_weight_kg: minKg, max_weight_kg: maxKg, price_per_kg: pricePerKg, is_active: active };
         const wasAdding = editingId === null;
         try {
             const url = wasAdding ? rangesUrl : `${rangesUrl}/${editingId}`;
