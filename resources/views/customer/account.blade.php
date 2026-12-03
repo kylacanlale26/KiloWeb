@@ -144,7 +144,7 @@
             </section>
         </section>
 
-        <section class="account-panel account-information-panel" aria-labelledby="account-information-heading">
+        <section class="account-panel account-information-panel" aria-labelledby="account-information-heading" data-account-information @if ($showRewards) hidden @endif>
             <div class="account-panel-heading"><div><h2 id="account-information-heading">Account Information</h2></div></div>
             <dl class="account-information-list">
                 <div><dt>Account ID</dt><dd>{{ $customerId }}</dd></div>

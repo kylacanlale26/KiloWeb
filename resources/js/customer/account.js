@@ -11,6 +11,7 @@
 
     const accountTabs = [...document.querySelectorAll('[data-account-tab]')];
     const accountPanels = [...document.querySelectorAll('[data-account-panel]')];
+    const accountInformation = document.querySelector('[data-account-information]');
     const activateAccountTab = (name, moveFocus = false) => {
         accountTabs.forEach((tab) => {
             const active = tab.dataset.accountTab === name;
@@ -20,6 +21,7 @@
             if (active && moveFocus) tab.focus();
         });
         accountPanels.forEach((panel) => { panel.hidden = panel.dataset.accountPanel !== name; });
+        if (accountInformation) accountInformation.hidden = name === 'rewards';
     };
 
     accountTabs.forEach((tab) => tab.addEventListener('click', () => activateAccountTab(tab.dataset.accountTab)));
