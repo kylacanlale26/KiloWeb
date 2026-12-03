@@ -20,12 +20,14 @@
         <section class="monitor-current-weight" aria-labelledby="monitor-current-weight-heading" data-weight-display data-weight-updates-range data-weight-grams="{{ $currentWeightKg * 1000 }}" data-latest-weight-url="{{ route('customer.weight-monitoring.latest') }}">
             <h2 id="monitor-current-weight-heading">Gross Weight</h2>
             <p class="monitor-current-weight-value"><output data-weight-value>{{ number_format($currentWeightKg, 2) }}</output> <span data-weight-unit-label>kg</span></p>
+            <p class="monitor-reading-date">Scale reading: <time data-gross-reading-date>No reading yet</time></p>
             <button class="save-weighing-button" type="button" data-capture-gross>Get Gross Weight</button>
         </section>
 
         <section class="monitor-current-weight monitor-tare-weight" aria-labelledby="monitor-tare-weight-heading" data-weight-display data-weight-grams="0" data-weight-captured="false">
             <h2 id="monitor-tare-weight-heading">Tare Weight</h2>
             <p class="monitor-current-weight-value"><output data-tare-value data-weight-value>—</output> <span data-weight-unit-label>kg</span></p>
+            <p class="monitor-reading-date">Scale reading: <time data-tare-reading-date>No reading yet</time></p>
             <button class="save-weighing-button" type="button" data-capture-tare>Get Tare Weight</button>
         </section>
 

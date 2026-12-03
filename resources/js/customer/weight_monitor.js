@@ -6,6 +6,11 @@
     const labels = { kg: 'kg', g: 'g', lb: 'lb', t: 't' };
     let currentPriceRanges = [];
     let capturedNetKg = null;
+    let grossCapturedAt = null;
+    let tareCapturedAt = null;
+    const formatReadingDate = (value) => value
+        ? new Date(value).toLocaleString('en-PH', { timeZone: 'Asia/Manila' })
+        : 'No reading yet';
 
     const refresh = async (display) => {
         try {
@@ -23,6 +28,19 @@
             const unit = scope?.querySelector('[data-weight-unit][aria-pressed="true"]')?.dataset.weightUnit ?? 'kg';
             const output = display.querySelector('[data-weight-value]');
             if (output) output.textContent = formatter.format((weightKg * 1000) / divisors[unit]);
+
+            const tareDisplay = document.querySelector('.monitor-tare-weight');
+            const tareOutput = tareDisplay?.querySelector('[data-tare-value]');
+            if (tareDisplay && tareKg === null && tareOutput) {
+                tareDisplay.dataset.weightGrams = String(weightKg * 1000);
+                tareDisplay.dataset.weightCaptured = 'true';
+                tareOutput.textContent = formatter.format((weightKg * 1000) / divisors[unit]);
+            }
+            const formattedDate = formatReadingDate(reading.measured_at);
+            const grossDate = document.querySelector('[data-gross-reading-date]');
+            if (grossDate && grossCapturedAt === null) grossDate.textContent = formattedDate;
+            const tareDate = document.querySelector('[data-tare-reading-date]');
+            if (tareDate && tareCapturedAt === null) tareDate.textContent = formattedDate;
 
             currentPriceRanges = Array.isArray(reading.price_ranges) ? reading.price_ranges : [];
             const effectiveWeightKg = capturedNetKg ?? weightKg;
@@ -49,7 +67,7 @@
             if (statusText) statusText.textContent = isOnline ? 'Connected' : 'Waiting for scale';
             status?.classList.toggle('is-online', Boolean(isOnline));
             const date = scope?.querySelector('[data-current-weight-date]');
-            if (date) date.textContent = reading.measured_at ? new Date(reading.measured_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'No reading yet';
+            if (date) date.textContent = formattedDate;
 
             scope?.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = reading.weight_record_count; });
 
@@ -112,7 +130,11 @@
         updateCapturedDisplay(tareSummary, tareKg);
         updateCapturedDisplay(netSummary, grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg));
         capturedNetKg = grossKg === null || tareKg === null || tareKg > grossKg ? null : Math.max(0, grossKg - tareKg);
-        updateCapturedDisplay(document.querySelector('[data-tare-value]'), tareKg);
+        if (tareKg !== null) updateCapturedDisplay(document.querySelector('[data-tare-value]'), tareKg);
+        const grossDate = document.querySelector('[data-gross-reading-date]');
+        const tareDate = document.querySelector('[data-tare-reading-date]');
+        if (grossDate && grossCapturedAt) grossDate.textContent = formatReadingDate(grossCapturedAt);
+        if (tareDate && tareCapturedAt) tareDate.textContent = formatReadingDate(tareCapturedAt);
         if (saveButton) saveButton.disabled = grossKg === null || tareKg === null || tareKg > grossKg;
     };
     const showSavedNotification = (message) => {
@@ -144,7 +166,7 @@
         icon?.classList.add('is-active');
         details.querySelector('summary')?.setAttribute('aria-label', 'Notifications, unread items');
     };
-    const currentReadingKg = () => {
+    const currentReading = () => {
         const reading = document.querySelector('[data-latest-weight-url]');
         const measuredAt = Date.parse(reading?.dataset.measuredAt || '');
         if (!reading || !Number.isFinite(measuredAt) || Date.now() - measuredAt >= 10_000) {
@@ -152,14 +174,18 @@
             if (feedback) { feedback.textContent = 'Waiting for a live scale reading.'; feedback.hidden = false; }
             return null;
         }
-        return Number(reading.dataset.weightGrams || 0) / 1000;
+        return { weightKg: Number(reading.dataset.weightGrams || 0) / 1000, measuredAt: reading.dataset.measuredAt };
     };
     grossButton?.addEventListener('click', () => {
-        grossKg = currentReadingKg();
+        const reading = currentReading();
+        grossKg = reading?.weightKg ?? null;
+        grossCapturedAt = reading?.measuredAt ?? null;
         renderCapturedWeights();
     });
     tareButton?.addEventListener('click', () => {
-        tareKg = currentReadingKg();
+        const reading = currentReading();
+        tareKg = reading?.weightKg ?? null;
+        tareCapturedAt = reading?.measuredAt ?? null;
         renderCapturedWeights();
     });
 
@@ -179,7 +205,7 @@
                 document.querySelectorAll('[data-weight-record-count]').forEach((count) => { count.textContent = String(Number(count.textContent || 0) + 1); });
                 if (feedback) { feedback.textContent = 'Weighing saved to Weight Records.'; feedback.hidden = false; }
                 showSavedNotification(`Your weighing was saved successfully. Net weight: ${Number(result.net_weight_kg).toFixed(3)} kg.`);
-                grossKg = null; tareKg = null; capturedNetKg = null; renderCapturedWeights();
+                grossKg = null; tareKg = null; capturedNetKg = null; grossCapturedAt = null; tareCapturedAt = null; renderCapturedWeights();
             } catch (error) {
                 if (feedback) { feedback.textContent = error.message; feedback.hidden = false; }
             } finally {
