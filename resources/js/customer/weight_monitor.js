@@ -69,7 +69,7 @@
                         const rangeCell = document.createElement('td');
                         rangeCell.textContent = `${rangeFormatter.format(item.min_kg)}–${rangeFormatter.format(item.max_kg)} kg`;
                         const priceCell = document.createElement('td');
-                        priceCell.textContent = `₱${Number(item.price_per_kg).toFixed(4)} / kg`;
+                        priceCell.textContent = `₱${Number(item.price_per_kg).toFixed(0)} / kg`;
                         row.append(rangeCell, priceCell);
                         table.append(row);
                     });

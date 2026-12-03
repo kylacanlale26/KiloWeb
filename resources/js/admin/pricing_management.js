@@ -38,8 +38,8 @@
         const active = ranges.filter((item) => item.active);
         const prices = ranges.map((item) => item.pricePerKg);
         $('[data-summary="count"]').textContent = ranges.length.toLocaleString();
-        $('[data-summary="lowest"]').textContent = prices.length ? money(Math.min(...prices), 4) : '₱0.0000';
-        $('[data-summary="highest"]').textContent = prices.length ? money(Math.max(...prices), 4) : '₱0.0000';
+        $('[data-summary="lowest"]').textContent = prices.length ? money(Math.min(...prices), 0) : '₱0';
+        $('[data-summary="highest"]').textContent = prices.length ? money(Math.max(...prices), 0) : '₱0';
         $('[data-summary="status"]').textContent = active.length ? 'Active' : 'Inactive';
     };
 
@@ -75,7 +75,7 @@
                 { text: `WR-${String(item.id).padStart(3, '0')}`, className: 'pricing-range-code' },
                 { text: `${formatKg(item.min_kg)} kg` },
                 { text: `${formatKg(item.max_kg)} kg` },
-                { text: `${money(item.pricePerKg, 4)} / kg`, className: 'pricing-price' },
+                { text: `${money(item.pricePerKg, 0)} / kg`, className: 'pricing-price' },
                 { text: item.active ? 'Active' : 'Inactive', className: `pricing-status-pill ${item.active ? 'is-active' : 'is-inactive'}` },
                 { text: item.updatedAt },
             ];

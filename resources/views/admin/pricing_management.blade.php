@@ -21,8 +21,8 @@
 
             <section class="pricing-summary-grid" aria-label="Weight pricing summary">
                 <article class="pricing-summary-card"><span>Total Weight Ranges</span><strong data-summary="count">0</strong></article>
-                <article class="pricing-summary-card"><span>Lowest Price per Unit (₱ / kg)</span><strong data-summary="lowest">₱0.0000</strong></article>
-                <article class="pricing-summary-card"><span>Highest Price per Unit (₱ / kg)</span><strong data-summary="highest">₱0.0000</strong></article>
+                <article class="pricing-summary-card"><span>Lowest Price per Unit (₱ / kg)</span><strong data-summary="lowest">₱0</strong></article>
+                <article class="pricing-summary-card"><span>Highest Price per Unit (₱ / kg)</span><strong data-summary="highest">₱0</strong></article>
                 <article class="pricing-summary-card"><span>Pricing Status</span><strong class="pricing-summary-status" data-summary="status">Inactive</strong></article>
             </section>
 
